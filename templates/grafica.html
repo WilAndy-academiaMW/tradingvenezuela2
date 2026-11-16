@@ -54,17 +54,7 @@
     <!-- Centro: El nuevo menú de herramientas analíticas (Dropdowns) -->
     <div class="toolbar-dropdowns no-scrollbar">
 
-        <div class="dropdown">
-            <button type="button" class="dropdown-trigger btn-smc">
-                <span>⚡</span> SMC <small class="arrow">▼</small>
-            </button>
-            <div class="dropdown-content">
-                <div onclick="toggleEstructura()" class="dropdown-item"><span>📉</span> BOS / CHoCH</div>
-                <div onclick="toggleFVG()" class="dropdown-item"><span>⚡</span> FVG</div>
-                <div onclick="toggleOrdenblock()" class="dropdown-item"><span>📥</span> S&D ZONES</div>
-                <div onclick="toggleLiquidez()" class="dropdown-item"><span>🎯</span> Liquidez</div>
-            </div>
-        </div>
+       
         <div class="dropdown">
     <button type="button" class="dropdown-trigger btn-chart">
         <span>📊</span> <span id="chart-type-label">VELAS</span> <small class="arrow">▼</small>
@@ -81,7 +71,18 @@
         </div>
     </div>
 </div>
-
+<!--
+ <div class="dropdown">
+            <button type="button" class="dropdown-trigger btn-smc">
+                <span>⚡</span> SMC <small class="arrow">▼</small>
+            </button>
+            <div class="dropdown-content">
+                <div onclick="toggleEstructura()" class="dropdown-item"><span>📉</span> BOS / CHoCH</div>
+                <div onclick="toggleFVG()" class="dropdown-item"><span>⚡</span> FVG</div>
+                <div onclick="toggleOrdenblock()" class="dropdown-item"><span>📥</span> S&D ZONES</div>
+                <div onclick="toggleLiquidez()" class="dropdown-item"><span>🎯</span> Liquidez</div>
+            </div>
+        </div>
         <div class="dropdown">
             <button type="button" class="dropdown-trigger btn-smc">
                 <span>⚡</span> zonas piso/techo <small class="arrow">▼</small>
@@ -101,7 +102,7 @@
                 </div>
             </div>
         </div>
-
+ -->
         <div class="dropdown">
             <button type="button" class="dropdown-trigger btn-osc">
                 <span>🌊</span> OSCILADORES <small class="arrow">▼</small>
@@ -237,6 +238,18 @@
     <div class="asset-row clickable" onclick="cambiarMoneda('BVCC')" data-symbol="BVCC">
         <span>BVCC</span>
         <span id="FNC" class="BVCC">--</span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('ENV')" data-symbol="ENV">
+        <span>ENV</span>
+        <span id="ENV" class="ENV">--</span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('DOM')" data-symbol="DOM">
+        <span>DOM</span>
+        <span id="DOM" class="DOM">--</span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('VNA.B')" data-symbol="VNA.B">
+        <span>VNA.B</span>
+        <span id="VNA.B" class="VNA.B">--</span>
     </div>
     
     
