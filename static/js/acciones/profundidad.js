@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let simboloActualProfundidad = 'AAPLBUSDT'; 
     let intervaloProfundidad = null;
-
+//fello
     // Función principal para obtener y pintar los datos del endpoint
     window.actualizarLibroProfundidad = async function(symbol) {
         console.log(`🔄 [Profundidad] Solicitando datos para el símbolo: ${symbol}`);
