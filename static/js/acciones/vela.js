@@ -1,5 +1,5 @@
 // ============================================================================
-// vela.js - Línea de Cierre + Velas según fuerza del Delta + Volumen inferior
+// vela.js - Cierre + Velas (fuerza delta, color BID/ASK) + Volumen (precio)
 // ============================================================================
 
 (function () {
@@ -32,13 +32,30 @@
         });
     }
 
+    // Color de la vela: verde si bid > ask, rojo si ask > bid
     function ganaBid(v) {
-        const dBid = Number(v.delta_bid);
-        const dAsk = Number(v.delta_ask);
-        if (!Number.isNaN(dBid) && !Number.isNaN(dAsk) && dBid !== dAsk) {
-            return dBid > dAsk;
+        const bid = Number(v.bid);
+        const ask = Number(v.ask);
+        if (!Number.isNaN(bid) && !Number.isNaN(ask) && bid !== ask) {
+            return bid > ask;
         }
         return String(v.tipo || '').toUpperCase() === 'COMPRA';
+    }
+
+    // Color del volumen: verde si el precio subió, rojo si bajó
+    function subioPrecio(v, idx, velas) {
+        const ap = Number(v.apertura);
+        const ci = Number(v.cierre);
+        if (!Number.isNaN(ap) && !Number.isNaN(ci) && ci !== ap) {
+            return ci > ap;
+        }
+        if (idx > 0 && Array.isArray(velas) && velas[idx - 1]) {
+            const ciPrev = Number(velas[idx - 1].cierre);
+            if (!Number.isNaN(ci) && !Number.isNaN(ciPrev) && ci !== ciPrev) {
+                return ci > ciPrev;
+            }
+        }
+        return true;
     }
 
     function fuerzaDelta(v) {
@@ -85,7 +102,7 @@
 
         hud.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <strong style="color:#f9fafb;font-size:12px;">${simboloActual} · <span style="color:#10b981;">${v.timestamp || ''}</span></strong>
+                <strong style="color:#f9fafb;font-size:12px;"> <span style="color:#10b981;">${v.timestamp || ''}</span></strong>
                 <span style="color:#9ca3af;font-size:10px;">${velas.length} velas</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px;">
@@ -169,7 +186,6 @@
         ctx.fillStyle = '#9ca3af';
         ctx.fillText('VOL', anchoCanvas - margenDer + 6, divisorY + 14);
 
-        // Escala de precios basada solo en el precio de cierre
         const cierres = velasActuales
             .map(v => Number(v.cierre))
             .filter(n => !Number.isNaN(n));
@@ -207,7 +223,7 @@
             Math.max(precioSupY + 16, Math.min(precioInfY, yUltimo + 3))
         );
 
-        // 1. Línea continua únicamente del precio de cierre
+        // 1. Línea continua del precio de cierre
         ctx.strokeStyle = '#d97706';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -219,25 +235,26 @@
         });
         ctx.stroke();
 
-        // 2. Velas cuyo alto depende de la fuerza del delta y barras de volumen abajo
+        // 2. Velas (tamaño por fuerza delta, color por BID vs ASK) y volumen (color por precio)
         const pasoX = areaAncho / Math.max(velasActuales.length, 1);
         const anchoBarra = Math.max(4, Math.min(12, pasoX * 0.6));
 
         velasActuales.forEach((v, i) => {
             const x = xDeIndice(i);
             const yCierre = yDeCierre(v.cierre);
+
             const esBid = ganaBid(v);
-            const colorSolido = esBid ? '#10b981' : '#ef4444';
-            const colorVol = esBid ? 'rgba(16, 185, 129, 0.36)' : 'rgba(239, 68, 68, 0.36)';
+            const colorVela = esBid ? '#10b981' : '#ef4444';
 
             const ratioFuerza = Math.sqrt(fuerzaDelta(v) / maxFuerza);
             const altoVela = ALTO_VELA_MIN + ratioFuerza * (ALTO_VELA_MAX - ALTO_VELA_MIN);
 
-            // Centrada sobre la línea de cierre según fuerza del delta
-            ctx.fillStyle = colorSolido;
+            ctx.fillStyle = colorVela;
             ctx.fillRect(x - anchoBarra / 2, yCierre - altoVela / 2, anchoBarra, altoVela);
 
-            // Volumen en panel inferior
+            const subio = subioPrecio(v, i, velasActuales);
+            const colorVol = subio ? 'rgba(16, 185, 129, 0.36)' : 'rgba(239, 68, 68, 0.36)';
+
             const vol = Math.max(0, Number(v.volumen) || 0);
             const altoBarraVol = (vol / maxVol) * Math.max(4, altoVolPanel - 12);
             ctx.fillStyle = colorVol;

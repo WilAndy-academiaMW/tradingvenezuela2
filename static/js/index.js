@@ -72,19 +72,19 @@ window.chart = LightweightCharts.createChart(chartElement, {
         horzLines: { color: 'rgba(42, 46, 57, 0.05)' }
     },
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+
     timeScale: {
-    visible: true,
-    timeVisible: true,
-    borderColor: '#485c7b',
-    barSpacing: 10,
-    rightOffset: 5000, // 👈 Suficiente espacio visual
-    minBarSpacing: 0.1, // Permite hacer mucho zoom out
-    fixLeftEdge: false,
-    fixRightEdge: false, // 👈 CRUCIAL: Permite scrollear más allá de la última vela
-    shiftVisibleRangeOnNewBar: true,
-}
-    
-    ,
+        visible: true,
+        timeVisible: true,
+        borderColor: '#485c7b',
+        barSpacing: 10,
+        rightOffset: 150, // Espacio futuro a la derecha de la última vela
+        minBarSpacing: 0.1,
+        fixLeftEdge: false,
+        fixRightEdge: false,
+        shiftVisibleRangeOnNewBar: true,
+    },
+
     rightPriceScale: {
         borderColor: '#485c7b',
         visible: true,
@@ -148,6 +148,49 @@ function asegurarSerieTipo(tipo) {
 }
 
 // ==========================================
+// 4.1b PUNTOS WHITESPACE FUTUROS
+// ==========================================
+function crearWhitespaceFuturo(velas, tf, cantidad = 120) {
+    if (!velas || !velas.length) return [];
+
+    const ultimo = velas[velas.length - 1];
+    const penultimo = velas.length > 1 ? velas[velas.length - 2] : null;
+
+    const aSegundos = (t) => {
+        if (typeof t === 'number') return t;
+        return Math.floor(new Date(String(t) + 'T00:00:00Z').getTime() / 1000);
+    };
+
+    const pasoPorTF = {
+        '1m': 60,
+        '5m': 300,
+        '15m': 900,
+        '30m': 1800,
+        '1h': 3600,
+        '4h': 14400,
+        '1d': 86400,
+        '1w': 604800,
+        '1M': 2592000
+    };
+
+    const tUlt = aSegundos(ultimo.time);
+    const pasoCalculado = penultimo ? (tUlt - aSegundos(penultimo.time)) : 0;
+    const paso = pasoCalculado > 0 ? pasoCalculado : (pasoPorTF[tf] || 86400);
+
+    const esFechaString = typeof ultimo.time === 'string';
+    const futuros = [];
+
+    for (let i = 1; i <= cantidad; i++) {
+        const seg = tUlt + (paso * i);
+        futuros.push({
+            time: esFechaString ? new Date(seg * 1000).toISOString().split('T')[0] : seg
+        });
+    }
+
+    return futuros;
+}
+
+// ==========================================
 // 4.2 FUNCIÓN AUXILIAR: Renderizar datos según tipo
 // ==========================================
 function renderizarSegunTipo(datos) {
@@ -160,24 +203,32 @@ function renderizarSegunTipo(datos) {
     if (window.lineSeriesChart)   window.lineSeriesChart.applyOptions({ visible: false });
     if (window.barSeriesChart)    window.barSeriesChart.applyOptions({ visible: false });
 
-    // Mostrar y pintar según tipo
+    const futuros = crearWhitespaceFuturo(datos, window.temporalidadActual, 120);
+
+    // Mostrar y pintar según tipo + espacio futuro (whitespace)
     if (window.tipoGraficoActual === 'candles') {
         window.candlestickSeries.applyOptions({ visible: true });
-        window.candlestickSeries.setData(datos);
-    } 
+        window.candlestickSeries.setData([...datos, ...futuros]);
+    }
     else if (window.tipoGraficoActual === 'line') {
         window.lineSeriesChart.applyOptions({ visible: true });
-        window.lineSeriesChart.setData(datos.map(v => ({ time: v.time, value: v.close })));
-    } 
+        window.lineSeriesChart.setData([
+            ...datos.map(v => ({ time: v.time, value: v.close })),
+            ...futuros
+        ]);
+    }
     else if (window.tipoGraficoActual === 'bars') {
         window.barSeriesChart.applyOptions({ visible: true });
-        window.barSeriesChart.setData(datos.map(v => ({
-            time: v.time,
-            open: v.open,
-            high: v.high,
-            low: v.low,
-            close: v.close,
-        })));
+        window.barSeriesChart.setData([
+            ...datos.map(v => ({
+                time: v.time,
+                open: v.open,
+                high: v.high,
+                low: v.low,
+                close: v.close,
+            })),
+            ...futuros
+        ]);
     }
 
     if (window.chart) {
@@ -330,16 +381,16 @@ async function cargarGrafica() {
         window.seriesData = velas;
         window.velasCargadas = velas.length;
 
-        // 👇 Renderizar según el tipo de gráfico activo 👇
+        // 👇 Renderizar según el tipo de gráfico activo + whitespace futuro 👇
         renderizarSegunTipo(velas);
 
-        // Zoom a las últimas 100 velas
+        // Zoom a las últimas 100 velas dejando margen hacia el futuro
         if (velas.length > 0) {
             const total = velas.length;
             const velasAMostrar = Math.min(100, total);
             window.chart.timeScale().setVisibleLogicalRange({
                 from: total - velasAMostrar,
-                to: total
+                to: total + 15
             });
         }
 
@@ -404,7 +455,7 @@ window.chart.timeScale().subscribeVisibleLogicalRangeChange(logicalRange => {
                     window.cargandoVelas = false;
                     return;
                 }
-                
+
                 // Combinar y eliminar duplicados
                 const dataCombinada = [...nuevasVelas, ...window.seriesData];
                 const dataUnica = [];
@@ -427,7 +478,7 @@ window.chart.timeScale().subscribeVisibleLogicalRangeChange(logicalRange => {
                 window.seriesData = dataUnica;
                 window.velasCargadas = dataUnica.length;
 
-                // 👇 Renderizar según el tipo de gráfico activo 👇
+                // 👇 Renderizar según el tipo de gráfico activo + whitespace futuro 👇
                 renderizarSegunTipo(dataUnica);
 
                 console.log(`✅ Se añadieron velas antiguas. Total: ${dataUnica.length}`);
@@ -440,9 +491,6 @@ window.chart.timeScale().subscribeVisibleLogicalRangeChange(logicalRange => {
     }
 });
 
-// ==========================================
-// 7. GESTIÓN DE CLICS EN EL GRÁFICO
-// ==========================================
 // ==========================================
 // 7. GESTIÓN DE CLICS EN EL GRÁFICO
 // ==========================================
@@ -492,18 +540,39 @@ function obtenerPrecioDesdeClic(param) {
  * para que coincida SIEMPRE con el formato de seriesData.
  */
 function normalizarTiempoClic(param) {
-    if (!param || param.time === undefined) return null;
+    if (!param || !param.point) return null;
 
     const tf = window.temporalidadActual;
     let time = param.time;
 
-    if (tf === '1d' || tf === '1w') {
-        // Formato: 'YYYY-MM-DD'
+    // Si el clic está más allá del último punto con tiempo asignado, proyectar desde seriesData
+    if ((time === undefined || time === null) && Array.isArray(window.seriesData) && window.seriesData.length > 1) {
+        const logical = window.chart.timeScale().coordinateToLogical(param.point.x);
+        const lastIdx = window.seriesData.length - 1;
+        const prevIdx = Math.max(0, lastIdx - 1);
+
+        const toSegundos = (t) => (typeof t === 'string' ? Math.floor(new Date(t + 'T00:00:00Z').getTime() / 1000) : Number(t));
+        const tLast = toSegundos(window.seriesData[lastIdx].time);
+        const tPrev = toSegundos(window.seriesData[prevIdx].time);
+        const pasoSeg = Math.max(60, (tLast - tPrev) / Math.max(1, lastIdx - prevIdx));
+
+        if (typeof logical === 'number' && !isNaN(logical)) {
+            const deltaBarras = logical - lastIdx;
+            const segProyectados = Math.round(tLast + deltaBarras * pasoSeg);
+            if (tf === '1d' || tf === '1w' || tf === '1M') {
+                return new Date(segProyectados * 1000).toISOString().split('T')[0];
+            }
+            return segProyectados;
+        }
+    }
+
+    if (time === undefined || time === null) return null;
+
+    if (tf === '1d' || tf === '1w' || tf === '1M') {
         if (typeof time !== 'string') {
             time = new Date(time * 1000).toISOString().split('T')[0];
         }
     } else {
-        // Formato: timestamp Unix (segundos)
         if (typeof time === 'string') {
             time = Math.floor(new Date(time).getTime() / 1000);
         }
@@ -679,11 +748,11 @@ function cambiarTF(tf, elementoSeleccionado) {
 
     limpiarTodo();
     actualizarMarcaDeAgua();
-    
+
     // Reseteo de seguridad
     window.velasCargadas = 0;
     window.seriesData = [];
-    
+
     cargarGrafica();
 }
 
