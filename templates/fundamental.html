@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Análisis Fundamental - Trading Venezuela (BVC)</title>
+    <link rel="icon" type="image/png" href="../static/img/logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="../static/css/acciones.css" rel="stylesheet">
+    <link href="../static/css/fundamental.css" rel="stylesheet">
+</head>
+<body class="fund-body">
+
+    <!-- ========================================== -->
+    <!-- NAVBAR -->
+    <!-- ========================================== -->
+    <nav class="navbar">
+  <div style="max-width: 1400px; margin: 0 auto; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;">
+    <a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+      <span style="color: #fff; font-weight: 700; font-size: 16px;">📈 Trading Venezuela</span>
+    </a>
+    <div style="display: flex; gap: 20px;">
+      <a href="inicio.html" style="color: #93c5fd; font-size: 12px; text-decoration: none;">Inicio</a>
+      <a href="grafica.html" style="color: #6b7280; font-size: 12px; text-decoration: none;">grafica</a>
+      <a href="fundamental.html" style="color: #6b7280; font-size: 12px; text-decoration: none;">Fundamental</a>
+    </div>
+  </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- SELECCIONAR ACTIVO -->
+    <!-- ========================================== -->
+    <section class="assets-section">
+        <div class="assets-grid" id="assets-grid">
+            <button class="asset-btn active" data-symbol="ABC.A">
+                <img src="../static/img/caribe.png" alt="ABC.A" />
+                <span>ABC.A</span>
+            </button>
+            <button class="asset-btn" data-symbol="BNC">
+                <img src="../static/img/BNC.png" alt="BNC" />
+                <span>BNC</span>
+            </button>
+            <button class="asset-btn" data-symbol="BPV">
+                <img src="../static/img/provincial.png" alt="BPV" />
+                <span>BPV</span>
+            </button>
+            <button class="asset-btn" data-symbol="BVCC">
+                <img src="../static/img/bdvc.png" alt="BVCC" />
+                <span>BVCC</span>
+            </button>
+            <button class="asset-btn" data-symbol="BVL">
+                <img src="../static/img/bdv.png" alt="BVL" />
+                <span>BVL</span>
+            </button>
+             <button class="asset-btn" data-symbol="CRM.A">
+                <img src="../static/img/corimon.png" alt="CRM.A" />
+                <span>CRM.A</span>
+            </button>
+            <button class="asset-btn" data-symbol="DOM">
+                <img src="../static/img/DOM.png" alt="DOM" />
+                <span>DOM</span>
+            </button>
+             <button class="asset-btn" data-symbol="ENV">
+                <img src="../static/img/envases.png" alt="ENV" />
+                <span>ENV</span>
+            </button>
+            <button class="asset-btn" data-symbol="RST">
+                <img src="../static/img/santaTeresa.png" alt="RST" />
+                <span>RST</span>
+            </button>
+            <button class="asset-btn" data-symbol="RST.B">
+                <img src="../static/img/santaTeresa.png" alt="RST.B" />
+                <span>RST.B</span>
+            </button>
+            <button class="asset-btn" data-symbol="VNA.B">
+                <img src="../static/img/VNA.png" alt="VNA.B" />
+                <span>VNA_B</span>
+            </button><!--
+            <button class="asset-btn" data-symbol="TDV.D">
+                <img src="../static/img/cantv.png" alt="TDV.D" />
+                <span>TDV.D</span>
+            </button>
+            
+            <button class="asset-btn" data-symbol="CCP.B">
+                <img src="../static/img/perCapital.png" alt="CCP.B" />
+                <span>CCP_B</span>
+            </button>
+            <button class="asset-btn" data-symbol="CCR">
+                <img src="../static/img/ceramica.png" alt="CCR" />
+                <span>CCR</span>
+            </button>
+            <button class="asset-btn" data-symbol="CGQ">
+                <img src="../static/img/grupo quimico.png" alt="CGQ" />
+                <span>CGQ</span>
+            </button>
+           
+            
+            <button class="asset-btn" data-symbol="EFE">
+                <img src="../static/img/efe.png" alt="EFE" />
+                <span>EFE</span>
+            </button>
+           
+            <button class="asset-btn" data-symbol="FNC">
+                <img src="../static/img/cemento.png" alt="FNC" />
+                <span>FNC</span>
+            </button>
+            <button class="asset-btn" data-symbol="FNV">
+                <img src="../static/img/FNV.png" alt="FNV" />
+                <span>FNV</span>
+            </button>
+            <button class="asset-btn" data-symbol="GMC.B">
+                <img src="../static/img/mantra.png" alt="GMC.B" />
+                <span>GMC_B</span>
+            </button>
+            <button class="asset-btn" data-symbol="GZL">
+                <img src="../static/img/grupo zuleano.png" alt="GZL" />
+                <span>GZL</span>
+            </button>
+            <button class="asset-btn" data-symbol="ICP.B">
+                <img src="../static/img/crece.png" alt="ICP.B" />
+                <span>ICP_B</span>
+            </button>
+            <button class="asset-btn" data-symbol="IVC.A">
+                <img src="../static/img/invanca.png" alt="IVC.A" />
+                <span>IVC_A</span>
+            </button>
+            <button class="asset-btn" data-symbol="IVC.B">
+                <img src="../static/img/invanca.png" alt="IVC.B" />
+                <span>IVC_B</span>
+            </button>
+            <button class="asset-btn" data-symbol="MPA">
+                <img src="../static/img/Manpa.png" alt="MPA" />
+                <span>MPA</span>
+            </button>
+            <button class="asset-btn" data-symbol="MTC.B">
+                <img src="../static/img/montesco.png" alt="MTC.B" />
+                <span>MTC_B</span>
+            </button>
+            <button class="asset-btn" data-symbol="MVZ.A">
+                <img src="../static/img/mercantil.png" alt="MVZ_A" />
+                <span>MVZ_A</span>
+            </button>
+            <button class="asset-btn" data-symbol="MVZ.B">
+                <img src="../static/img/mercantil.png" alt="MVZ_B" />
+                <span>MVZ_B</span>
+            </button>
+            <button class="asset-btn" data-symbol="PCP.B">
+                <img src="../static/img/pretrolea.png" alt="PCP.B" />
+                <span>PCP_B</span>
+            </button>
+            <button class="asset-btn" data-symbol="PGR">
+                <img src="../static/img/proagro.jpg" alt="PGR" />
+                <span>PGR</span>
+            </button>
+            <button class="asset-btn" data-symbol="PIV.B">
+                <img src="../static/img/PIV.png" alt="PIV.B" />
+                <span>PIV_B</span>
+            </button>
+            <button class="asset-btn" data-symbol="PTN">
+                <img src="../static/img/protinal.svg" alt="PTN" />
+                <span>PTN</span>
+            </button>
+            
+            <button class="asset-btn" data-symbol="SVS">
+                <img src="../static/img/sinvesa.png" alt="SVS" />
+                <span>SVS</span>
+            </button>
+            -->
+            <button class="asset-btn" data-symbol="TPG">
+                <img src="../static/img/telares.jpg" alt="TPG" />
+                <span>TPG</span>
+            </button>
+            
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PANEL PRINCIPAL FUNDAMENTAL -->
+    <!-- ========================================== -->
+    <main class="fund-main">
+
+        <!-- CABECERA Y CONTROLES DE PRECIO -->
+        <section class="fund-panel">
+            <div class="fund-header-row">
+                <div>
+                    <div class="fund-eyebrow">ANÁLISIS FUNDAMENTAL · BVC</div>
+                    <h1 id="fund-titulo" class="fund-title">ABC.A</h1>
+                </div>
+
+                <div class="fund-controls">
+                    <div class="fund-input-group">
+                        <label for="input-precio">PRECIO (Bs.)</label>
+                        <input id="input-precio" type="number" step="any" placeholder="Auto" class="fund-input" />
+                    </div>
+                    <div class="fund-input-group">
+                        <label for="input-tasa">TASA (Bs./USD)</label>
+                        <input id="input-tasa" type="number" step="any" placeholder="Opcional" class="fund-input" />
+                    </div>
+                    <button id="btn-recalcular" class="fund-btn-primary">Calcular</button>
+                    <button id="btn-limpiar-precio" class="fund-btn-secondary">Auto</button>
+                </div>
+            </div>
+
+            <div id="fund-status" class="fund-status-banner">Cargando datos fundamentales...</div>
+
+            <!-- 4 TARJETAS RESUMEN BASE -->
+            <div class="fund-grid-4">
+                <div class="fund-card accent-blue">
+                    <div class="fund-card-label">SÍMBOLO / ACCIONES</div>
+                    <div id="box-simbolo-acciones" class="fund-card-value">--</div>
+                    <div id="sub-acciones" class="fund-card-sub">En circulación: --</div>
+                </div>
+                <div class="fund-card accent-gold">
+                    <div class="fund-card-label">PRECIO ACTUAL</div>
+                    <div id="box-precio" class="fund-card-value gold">--</div>
+                    <div id="sub-precio-usd" class="fund-card-sub">Equivalente USD: --</div>
+                </div>
+                <div class="fund-card accent-green">
+                    <div class="fund-card-label">CAPITALIZACIÓN BURSÁTIL</div>
+                    <div id="box-market-cap" class="fund-card-value green">--</div>
+                    <div class="fund-card-sub">Precio × Acciones en circulación</div>
+                </div>
+                <div class="fund-card accent-purple">
+                    <div class="fund-card-label">PATRIMONIO / ACTIVO / PASIVO</div>
+                    <div id="box-patrimonio" class="fund-card-value purple">--</div>
+                    <div id="sub-act-pas" class="fund-card-sub">Act: -- | Pas: --</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. MÉTRICAS POR ACCIÓN Y VALORACIÓN -->
+        <section class="fund-panel">
+            <h2 class="fund-section-title">1. Valoración y Métricas por Acción</h2>
+            <div class="fund-grid-3" id="grid-valoracion"></div>
+        </section>
+
+        <!-- 2. RENTABILIDAD Y MÁRGENES -->
+        <section class="fund-panel">
+            <h2 class="fund-section-title">2. Rentabilidad y Márgenes</h2>
+            <div class="fund-grid-3" id="grid-rentabilidad"></div>
+        </section>
+
+        <!-- 3. LIQUIDEZ Y SOLVENCIA
+        <section class="fund-panel">
+            <h2 class="fund-section-title">3. Liquidez y Solvencia a Corto Plazo</h2>
+            <div class="fund-grid-3" id="grid-liquidez"></div>
+        </section> -->
+
+        <!-- 4. ENDEUDAMIENTO Y APALANCAMIENTO
+        <section class="fund-panel">
+            <h2 class="fund-section-title">4. Endeudamiento y Apalancamiento</h2>
+            <div class="fund-grid-3" id="grid-deuda"></div>
+        </section>
+ -->
+        <!-- 5. FLUJO DE CAJA Y DIVIDENDOS 
+        <section class="fund-panel">
+            <h2 class="fund-section-title">5. Flujo de Caja y Retorno al Accionista</h2>
+            <div class="fund-grid-3" id="grid-caja-dividendos"></div>
+        </section>
+-->
+        <!-- 6. FACTORES CLAVE VEN-NIF / BVC 
+        <section class="fund-panel">
+            <h2 class="fund-section-title">6. Claves Contables en la Bolsa de Caracas (VEN-NIF)</h2>
+            <div class="fund-grid-2" id="grid-vennif"></div>
+        </section>
+-->
+    </main>
+
+    <script src="../static/js/fundamental.js"></script>
+</body>
+</html>

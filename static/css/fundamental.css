@@ -1,0 +1,329 @@
+.fund-body {
+    background: #050510;
+    color: #e5e7eb;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    margin: 0;
+    padding-bottom: 48px;
+}
+
+.fund-main {
+    max-width: 1260px;
+    margin: 18px auto 0;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.fund-panel {
+    background: linear-gradient(145deg, #0a0a1a, #060612);
+    border: 1px solid #1a1a3e;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+.fund-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.fund-eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    color: #60a5fa;
+    font-weight: 700;
+}
+
+.fund-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 2px 0 0 0;
+}
+
+.fund-controls {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.fund-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.fund-input-group label {
+    font-size: 9px;
+    color: #9ca3af;
+    letter-spacing: 0.6px;
+}
+
+.fund-input {
+    background: #0d0d24;
+    border: 1px solid #262659;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    width: 130px;
+    outline: none;
+}
+
+.fund-input:focus {
+    border-color: #60a5fa;
+}
+
+.fund-btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fund-btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.fund-btn-secondary {
+    background: #151530;
+    color: #93c5fd;
+    border: 1px solid #28285c;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.fund-status-banner {
+    background: rgba(96, 165, 250, 0.06);
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    color: #93c5fd;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 11px;
+    margin-bottom: 14px;
+}
+
+.fund-status-banner.warn {
+    background: rgba(250, 204, 21, 0.08);
+    border-color: rgba(250, 204, 21, 0.25);
+    color: #fde047;
+}
+
+.fund-status-banner.error {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+}
+
+.fund-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.fund-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.fund-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+@media (max-width: 1024px) {
+    .fund-grid-4,
+    .fund-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .fund-grid-4,
+    .fund-grid-3,
+    .fund-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.fund-card {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 13px;
+}
+
+.fund-card.accent-blue { border-color: rgba(96, 165, 250, 0.28); }
+.fund-card.accent-gold { border-color: rgba(250, 204, 21, 0.28); }
+.fund-card.accent-green { border-color: rgba(52, 211, 153, 0.28); }
+.fund-card.accent-purple { border-color: rgba(167, 139, 250, 0.28); }
+
+.fund-card-label {
+    font-size: 10px;
+    color: #9ca3af;
+    letter-spacing: 0.6px;
+    margin-bottom: 5px;
+}
+
+.fund-card-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    word-break: break-word;
+}
+
+.fund-card-value.gold { color: #ffd700; }
+.fund-card-value.green { color: #34d399; }
+.fund-card-value.purple { color: #c4b5fd; }
+
+.fund-card-sub {
+    font-size: 10px;
+    color: #6b7280;
+    margin-top: 5px;
+    line-height: 1.35;
+}
+
+.fund-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #60a5fa;
+    letter-spacing: 0.8px;
+    margin: 0 0 12px 0;
+    text-transform: uppercase;
+}
+
+.metric-box {
+    background: #090919;
+    border: 1px solid #19193b;
+    border-radius: 12px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.metric-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.metric-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f3f4f6;
+}
+
+.metric-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: #34d399;
+    text-align: right;
+}
+
+.metric-val.na {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.metric-val.neg {
+    color: #f87171;
+}
+
+.metric-formula {
+    font-size: 10px;
+    color: #93c5fd;
+    background: rgba(37, 99, 235, 0.1);
+    border-radius: 6px;
+    padding: 4px 7px;
+}
+
+.metric-desc {
+    font-size: 11px;
+    color: #9ca3af;
+    line-height: 1.4;
+}
+
+/* ========================================== */
+/* SEMÁFORO DE VALORACIÓN (BARATO / JUSTO / CARO) */
+/* ========================================== */
+.metric-val-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+}
+
+.metric-badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+/* VERDE: Barato / Saludable / Favorable */
+.metric-val.val-barato {
+    color: #34d399;
+}
+.metric-badge.val-barato {
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.metric-box.box-barato {
+    border-color: rgba(52, 211, 153, 0.35);
+}
+
+/* AZUL: Valorado dentro de lo normal / Justo */
+.metric-val.val-justo {
+    color: #60a5fa;
+}
+.metric-badge.val-justo {
+    color: #60a5fa;
+    background: rgba(96, 165, 250, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+}
+.metric-box.box-justo {
+    border-color: rgba(96, 165, 250, 0.35);
+}
+
+/* ROJO: Caro / Pérdida / Riesgo alto */
+.metric-val.val-caro {
+    color: #f87171;
+}
+.metric-badge.val-caro {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+}
+.metric-box.box-caro {
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
+/* GRIS: Sin datos / Informativo */
+.metric-val.na {
+    color: #9ca3af;
+    font-size: 12px;
+}
+.metric-badge.na {
+    color: #9ca3af;
+    background: rgba(156, 163, 175, 0.12);
+    border: 1px solid rgba(156, 163, 175, 0.25);
+}
