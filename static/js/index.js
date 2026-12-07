@@ -368,7 +368,11 @@ async function cargarGrafica() {
         // Una sola petición con el límite completo
         const url = `${API_BASE}/api/acciones/${temporalidadEndpoint}/${divisaEndpoint}/${simboloArchivo}?limit=${LIMITE_TOTAL}&offset=0`;
         const response = await fetch(url);
-        const data = await response.json();
+        const rawText = await response.text();
+        const cleanText = rawText
+            .replace(/\bNaN\b/g, 'null')
+            .replace(/\b-?Infinity\b/g, 'null');
+        const data = JSON.parse(cleanText);
         const filas = (data && data.datos) ? data.datos : [];
 
         if (!filas.length) {
