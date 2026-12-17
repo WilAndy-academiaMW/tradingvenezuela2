@@ -1,9 +1,11 @@
 // ==========================================
 // RSI - ESCALA IZQUIERDA (0-100) + ZONA MEDIA (LWC v4)
 // ==========================================
-window.rsiActivo = false;
-window.rsiSeries = null;
-window.rsiMaSeries = null;
+window.rsiActivo = window.rsiActivo || false;
+window.rsiSeries = window.rsiSeries || null;
+window.rsiMaSeries = window.rsiMaSeries || null;
+window.rsiPeriodo = window.rsiPeriodo || 14;
+window.rsiPeriodoMA = window.rsiPeriodoMA || 14;
 
 function configurarEscalasRSI(activo) {
     if (!window.chart) return;
@@ -14,13 +16,15 @@ function configurarEscalasRSI(activo) {
                 visible: true,
                 borderColor: '#485c7b',
                 autoScale: true,
-                scaleMargins: { top: 0.08, bottom: 0.25 },
+                invert: false,
+                scaleMargins: { top: 0.08, bottom: 0.38 },
             },
             leftPriceScale: {
                 visible: true,
                 borderColor: '#485c7b',
                 autoScale: true,
-                scaleMargins: { top: 0.45, bottom: 0.15 },
+                invert: false,
+                scaleMargins: { top: 0.35, bottom: 0.05 },
             },
         });
     } else {
@@ -29,20 +33,107 @@ function configurarEscalasRSI(activo) {
                 visible: true,
                 borderColor: '#485c7b',
                 autoScale: true,
+                invert: false,
                 scaleMargins: { top: 0.1, bottom: 0.1 },
             },
             leftPriceScale: {
                 visible: false,
+                invert: false,
             },
         });
     }
 }
 
-const rangoCeroCien = () => ({
+const rangoCeroCien = (original) => ({
     priceRange: { minValue: 0, maxValue: 100 },
+    margins: original ? original.margins : undefined,
 });
 
+function crearSeriesRSI() {
+    if (!window.chart) return false;
+
+    configurarEscalasRSI(true);
+
+    if (!window.rsiSeries) {
+        window.rsiSeries = window.chart.addLineSeries({
+            color: '#a855f7',
+            lineWidth: 2,
+            priceScaleId: 'left',
+            priceLineVisible: false,
+            lastValueVisible: true,
+            crosshairMarkerVisible: true,
+            autoscaleInfoProvider: rangoCeroCien,
+        });
+
+        window.rsiSeries.createPriceLine({
+            price: 70,
+            color: '#f80d09',
+            lineWidth: 3,
+            lineStyle: LightweightCharts.LineStyle.Dashed,
+            axisLabelVisible: true,
+            title: '70',
+        });
+
+        window.rsiSeries.createPriceLine({
+            price: 50,
+            color: 'rgba(255, 255, 255, 0.25)',
+            lineWidth: 3,
+            lineStyle: LightweightCharts.LineStyle.Dashed,
+            axisLabelVisible: false,
+            title: '50',
+        });
+
+        window.rsiSeries.createPriceLine({
+            price: 30,
+            color: '#15ff00',
+            lineWidth: 3,
+            lineStyle: LightweightCharts.LineStyle.Dashed,
+            axisLabelVisible: true,
+            title: '30',
+        });
+    }
+
+    if (!window.rsiMaSeries) {
+        window.rsiMaSeries = window.chart.addLineSeries({
+            color: '#ffd700',
+            lineWidth: 2,
+            priceScaleId: 'left',
+            priceLineVisible: false,
+            lastValueVisible: false,
+            crosshairMarkerVisible: false,
+            autoscaleInfoProvider: rangoCeroCien,
+        });
+    }
+
+    return true;
+}
+
+window.refrescarRSI = function(datosExternos = null, periodo = window.rsiPeriodo, periodoMA = window.rsiPeriodoMA) {
+    if (!window.rsiActivo || !window.chart) return;
+
+    const fuente = Array.isArray(datosExternos) && datosExternos.length > 0
+        ? datosExternos
+        : window.seriesData;
+
+    if (!Array.isArray(fuente) || fuente.length === 0) return;
+
+    const { rsi, ma } = calcularRSI(fuente, periodo, periodoMA);
+    if (!rsi.length) return;
+
+    if (!crearSeriesRSI()) return;
+
+    try {
+        window.rsiSeries.setData(rsi);
+        window.rsiMaSeries.setData(ma.length > 0 ? ma : []);
+    } catch (err) {
+        console.error('❌ Error al actualizar datos del RSI:', err);
+    }
+};
+
 window.toggleRSI = function(periodo = 14, periodoMA = 14) {
+    window.rsiPeriodo = periodo;
+    window.rsiPeriodoMA = periodoMA;
+
     if (window.rsiActivo) {
         window.desactivarRSI();
         return;
@@ -53,82 +144,15 @@ window.toggleRSI = function(periodo = 14, periodoMA = 14) {
         return;
     }
 
-    const { rsi, ma } = calcularRSI(window.seriesData, periodo, periodoMA);
-
+    const { rsi } = calcularRSI(window.seriesData, periodo, periodoMA);
     if (!rsi.length) {
         console.warn('⚠️ No hay suficientes datos para el RSI');
         return;
     }
 
-    // Limpiar instancia previa si existía
-    window.desactivarRSI();
-
-    // Activar escalas: precio a la derecha, RSI (0-100) a la izquierda
-    configurarEscalasRSI(true);
-
-    // Serie principal del RSI
-    window.rsiSeries = window.chart.addLineSeries({
-        color: '#a855f7',
-        lineWidth: 2,
-        priceScaleId: 'left',
-        priceLineVisible: false,
-        lastValueVisible: true,
-        crosshairMarkerVisible: true,
-        autoscaleInfoProvider: rangoCeroCien,
-    });
-
-    // Media móvil del RSI
-    window.rsiMaSeries = window.chart.addLineSeries({
-        color: '#ffd700',
-        lineWidth: 1,
-        priceScaleId: 'left',
-        priceLineVisible: false,
-        lastValueVisible: false,
-        crosshairMarkerVisible: false,
-        autoscaleInfoProvider: rangoCeroCien,
-    });
-
-    // Niveles 70 / 50 / 30
-    window.rsiSeries.createPriceLine({
-        price: 70,
-        color: '#f80d09',
-        lineWidth: 1,
-        lineStyle: LightweightCharts.LineStyle.Dashed,
-        axisLabelVisible: true,
-        title: '70',
-    });
-
-    window.rsiSeries.createPriceLine({
-        price: 50,
-        color: 'rgba(255, 255, 255, 0.25)',
-        lineWidth: 1,
-        lineStyle: LightweightCharts.LineStyle.Dashed,
-        axisLabelVisible: false,
-        title: '50',
-    });
-
-    window.rsiSeries.createPriceLine({
-        price: 30,
-        color: '#15ff00',
-        lineWidth: 1,
-        lineStyle: LightweightCharts.LineStyle.Dashed,
-        axisLabelVisible: true,
-        title: '30',
-    });
-
-    try {
-        window.rsiSeries.setData(rsi);
-        if (ma.length > 0) {
-            window.rsiMaSeries.setData(ma);
-        }
-    } catch (err) {
-        console.error('❌ Error al asignar datos al RSI:', err);
-        window.desactivarRSI();
-        return;
-    }
-
     window.rsiActivo = true;
-    console.log('✅ RSI activado con escala izquierda 0-100 en zona media.');
+    window.refrescarRSI(window.seriesData, periodo, periodoMA);
+    console.log('✅ RSI activado con escala izquierda 0-100.');
 };
 
 function calcularRSI(data, periodo = 14, periodoMA = 14) {
@@ -223,3 +247,36 @@ window.desactivarRSI = function() {
     configurarEscalasRSI(false);
     console.log('🧹 RSI removido del gráfico.');
 };
+
+function engancharRSIAVelas() {
+    if (!window.candlestickSeries || typeof window.candlestickSeries.setData !== 'function') {
+        return false;
+    }
+
+    if (!window.__rsiHookedSeries || window.__rsiHookedSeries !== window.candlestickSeries) {
+        window.__rsiHookedSeries = window.candlestickSeries;
+        const originalSetData = window.candlestickSeries.setData.bind(window.candlestickSeries);
+
+        window.candlestickSeries.setData = function(data) {
+            const res = originalSetData(data);
+
+            if (window.rsiActivo) {
+                const nuevasVelas = Array.isArray(data) && data.length > 0 ? data : window.seriesData;
+                setTimeout(() => {
+                    window.refrescarRSI(nuevasVelas);
+                }, 60);
+            }
+
+            return res;
+        };
+    }
+
+    return true;
+}
+
+const intervaloRSI = setInterval(() => {
+    if (engancharRSIAVelas()) {
+        clearInterval(intervaloRSI);
+        console.log('✅ [RSI] Enganchado a cambios de activo y temporalidad.');
+    }
+}, 100);
