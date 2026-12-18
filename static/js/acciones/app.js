@@ -1,20 +1,110 @@
 // ============================================================================
 // app.js - Orquestador principal para la app de BVC
-// Símbolos activos: BNC, BPV, ABC.A
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // Estado global
-    let simboloActivo = "BNC";
+    const BVC_LOGO_BASE_URL = "https://www.bolsadecaracas.com/ticker_assets/img/logos";
+    const TICKER_URL = "https://www.bolsadecaracas.com/ticker-create/?code=5509cc6b2cc75dfbf0b0c09990d95f87&format=json";
+    const RESUMEN_URL = "https://api.tradingvenezuela.com/api/resumen";
 
-    // ============================================
-    // 1. RESUMEN / CABECERA DEL SÍMBOLO ACTIVO
-    // ============================================
+    // Overrides puntuales solo si algún símbolo usa otro nombre o extensión en BVC
+    const LOGO_OVERRIDES = {
+        // "ABC.A": "ABC.png",
+    };
+
+    let simboloActivo = "ABC.A";
+    let tickerCache = new Map();
+
+    function buildLogoCandidates(symbol) {
+        if (LOGO_OVERRIDES[symbol]) {
+            return [`${BVC_LOGO_BASE_URL}/${LOGO_OVERRIDES[symbol]}`];
+        }
+        return [
+            `${BVC_LOGO_BASE_URL}/${symbol}.png`,
+            `${BVC_LOGO_BASE_URL}/${symbol}.jpg`,
+            `${BVC_LOGO_BASE_URL}/${symbol}.svg`,
+        ];
+    }
+
+    
+
+function aplicarLogosBotones() {
+    document.querySelectorAll(".asset-btn").forEach(btn => {
+        const symbol = (btn.dataset.symbol || "").trim();
+        const exactLogo = (btn.dataset.logo || "").trim();
+        if (!symbol && !exactLogo) return;
+
+        let img = btn.querySelector("img");
+        if (!img) {
+            img = document.createElement("img");
+            btn.prepend(img);
+        }
+
+        const candidates = exactLogo
+            ? [`${BVC_LOGO_BASE_URL}/${exactLogo}`]
+            : [
+                `${BVC_LOGO_BASE_URL}/${symbol}.png`,
+                `${BVC_LOGO_BASE_URL}/${symbol}.jpg`,
+                `${BVC_LOGO_BASE_URL}/${symbol}.svg`,
+            ];
+
+        let idx = 0;
+        img.referrerPolicy = "no-referrer";
+        img.loading = "lazy";
+        img.alt = symbol || exactLogo;
+        img.style.display = "";
+
+        const tryNext = () => {
+            if (idx >= candidates.length) {
+                img.style.display = "none";
+                return;
+            }
+            img.src = candidates[idx++];
+        };
+
+        img.onerror = tryNext;
+        tryNext();
+    });
+}
+
+    async function cargarTickerBVC() {
+        try {
+            const res = await fetch(TICKER_URL, { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const lista = Array.isArray(data) ? data : [];
+
+            const map = new Map();
+            lista.forEach(entry => {
+                const raw = entry?.DATA || entry;
+                const sym = (raw?.COD_SIMB || entry?.COD_SIMB || entry?.CODE || "").trim();
+                if (!sym) return;
+                map.set(sym, {
+                    simbolo: sym,
+                    precio: raw?.PRECIO ?? entry?.PRECIO ?? null,
+                    varAbs: raw?.VAR_ABS ?? null,
+                    varRel: raw?.VAR_REL ?? entry?.VARIACION ?? null,
+                    volumen: raw?.VOLUMEN ?? entry?.VOLUMEN ?? null,
+                    montoEfectivo: raw?.MONTO_EFECTIVO ?? null,
+                    hora: raw?.HORA ?? null,
+                    icono: entry?.ICONO || null,
+                    color: entry?.COLOR || null,
+                });
+            });
+
+            tickerCache = map;
+            return map;
+        } catch (e) {
+            console.warn("⚠️ No se pudo cargar ticker BVC (posible CORS o red):", e);
+            return tickerCache;
+        }
+    }
+
     async function cargarResumenSimbolo(symbol) {
         console.log(`📊 Cargando resumen para: ${symbol}`);
         try {
-            fetch(`https://api.tradingvenezuela.com/api/resumen?...`)
+            const url = `${RESUMEN_URL}?simbolo=${encodeURIComponent(symbol)}`;
             const res = await fetch(url);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json();
@@ -26,49 +116,44 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            // Título
-            const titleEl = document.getElementById('chart-title');
+            const titleEl = document.getElementById("chart-title");
             if (titleEl) titleEl.textContent = `📈 ${item.simbolo}`;
 
-            // Subtítulo
-            const subtitleEl = document.getElementById('chart-subtitle');
+            const subtitleEl = document.getElementById("chart-subtitle");
             if (subtitleEl) {
-                subtitleEl.textContent = `Actualizado: ${item.timestamp || '--'}`;
+                subtitleEl.textContent = `Actualizado: ${item.timestamp || "--"}`;
             }
 
-            // Tarjetas superiores
-            const infoSimbolo = document.getElementById('info-simbolo');
-            if (infoSimbolo) infoSimbolo.textContent = item.simbolo || '--';
+            const infoSimbolo = document.getElementById("info-simbolo");
+            if (infoSimbolo) infoSimbolo.textContent = item.simbolo || "--";
 
-            const infoPrecio = document.getElementById('info-precio');
+            const infoPrecio = document.getElementById("info-precio");
             if (infoPrecio) {
                 infoPrecio.textContent = `$${Number(item.precio_ult).toFixed(2)}`;
             }
 
             const varRel = Number(item.var_rel) || 0;
-            const flecha = varRel > 0 ? '▲' : varRel < 0 ? '▼' : '▬';
-            const colorVar = varRel > 0 ? '#00ff88' : varRel < 0 ? '#ff6b6b' : '#9ca3af';
+            const flecha = varRel > 0 ? "▲" : varRel < 0 ? "▼" : "▬";
+            const colorVar = varRel > 0 ? "#00ff88" : varRel < 0 ? "#ff6b6b" : "#9ca3af";
 
-            const infoVar = document.getElementById('info-var');
+            const infoVar = document.getElementById("info-var");
             if (infoVar) {
-                infoVar.textContent = `${flecha} ${varRel >= 0 ? '+' : ''}${varRel.toFixed(2)}%`;
+                infoVar.textContent = `${flecha} ${varRel >= 0 ? "+" : ""}${varRel.toFixed(2)}%`;
                 infoVar.style.color = colorVar;
             }
 
-            const infoCap = document.getElementById('info-capitali');
+            const infoCap = document.getElementById("info-capitali");
             if (infoCap) {
                 infoCap.innerHTML = `
                     <div style="color:#93c5fd;">Bs ${formatCompact(item.capitali_bs)}</div>
                     <div style="color:#60a5fa; font-size:11px;">$${formatCompact(item.capitali_us)}</div>
                 `;
             }
-
         } catch (e) {
-            console.error('❌ Error cargando resumen:', e);
+            console.error("❌ Error cargando resumen:", e);
         }
     }
 
-    // Helper para formatear números grandes
     function formatCompact(v) {
         const num = Number(v) || 0;
         const abs = Math.abs(num);
@@ -79,13 +164,40 @@ document.addEventListener("DOMContentLoaded", () => {
         return num.toFixed(2);
     }
 
-    // ============================================
-    // 2. BOTONES DE ACTIVOS (BNC, BPV, ABC.A)
-    // ============================================
-    document.querySelectorAll('.asset-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            document.querySelectorAll('.asset-btn').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
+    function notificarModulos(symbol) {
+        const funciones = [
+            "actualizarVelaDelta",
+            "actualizarDeltaOperaciones",
+            "actualizarVelasInteligentes",
+            "actualizarDeltaBook",
+            "actualizarLibroProfundidad",
+            "actualizarMapaOrdenes",
+            "actualizarMapaCalor",
+            "actualizarDelta",
+            "actualizarRadar",
+            "actualizarTerminal",
+            "actualizarHistogramas",
+            "actualizarResumenTarjetas",
+            "actualizarLibroOrdenes",
+            "actualizarVolumen",
+        ];
+
+        funciones.forEach(fn => {
+            if (typeof window[fn] === "function") {
+                try {
+                    window[fn](symbol);
+                } catch (e) {
+                    console.error(`❌ Error en ${fn}(${symbol}):`, e);
+                }
+            }
+        });
+    }
+
+    // Botones de activos
+    document.querySelectorAll(".asset-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            document.querySelectorAll(".asset-btn").forEach(b => b.classList.remove("active"));
+            this.classList.add("active");
 
             const symbol = this.dataset.symbol;
             if (!symbol) return;
@@ -93,71 +205,22 @@ document.addEventListener("DOMContentLoaded", () => {
             simboloActivo = symbol;
             console.log(`🔘 Cambiando a: ${symbol}`);
 
-            // Actualizar resumen del símbolo
             cargarResumenSimbolo(symbol);
-
-            // Llamar a TODAS las funciones globales disponibles (si existen)
-            const funciones = [
-                'actualizarVelaDelta',           // vela.js
-                'actualizarDeltaOperaciones',    // delta_operaciones.js
-                'actualizarVelasInteligentes',   // order_flow_candles.js
-                'actualizarDeltaBook',           // delta_book (si lo usas)
-                'actualizarLibroProfundidad',
-                'actualizarMapaOrdenes',
-                'actualizarResumenTarjetas',
-                'actualizarLibroOrdenes',    
-                'actualizarVolumen', 
-            ];
-
-            funciones.forEach(fn => {
-                if (typeof window[fn] === "function") {
-                    try {
-                        window[fn](symbol);
-                    } catch (e) {
-                        console.error(`❌ Error en ${fn}(${symbol}):`, e);
-                    }
-                }
-            });
+            notificarModulos(symbol);
         });
     });
 
-    // ============================================
-    // 3. CARGA INICIAL
-    // ============================================
-    const botonActivoInicial = document.querySelector('.asset-btn.active') || document.querySelector('.asset-btn');
-    const symbolInicial = botonActivoInicial ? botonActivoInicial.dataset.symbol : 'BNC';
+    // Carga inicial
+    const botonActivoInicial =
+        document.querySelector(".asset-btn.active") ||
+        document.querySelector(".asset-btn");
+    const symbolInicial = botonActivoInicial ? botonActivoInicial.dataset.symbol : "ABC.A";
 
-    if (botonActivoInicial) botonActivoInicial.classList.add('active');
+    if (botonActivoInicial) botonActivoInicial.classList.add("active");
+    simboloActivo = symbolInicial;
 
-    console.log(`🚀 Iniciando con símbolo: ${symbolInicial}`);
-
-    // Cargar resumen del símbolo inicial
+    aplicarLogosBotones();
+    cargarTickerBVC();
     cargarResumenSimbolo(symbolInicial);
-
-    // Llamar a las funciones globales para el símbolo inicial
-    const funciones = [
-        'actualizarVelaDelta',
-        'actualizarDeltaOperaciones',
-        'actualizarVelasInteligentes',
-        'actualizarDeltaBook',
-        'actualizarLibroProfundidad',
-        'actualizarMapaOrdenes',
-        'actualizarMapaCalor',
-        'actualizarDelta',
-        'actualizarRadar',
-        'actualizarTerminal',
-        'actualizarHistogramas',
-        'actualizarLibroOrdenes',
-        'actualizarVolumen', 
-    ];
-
-    funciones.forEach(fn => {
-        if (typeof window[fn] === "function") {
-            try {
-                window[fn](symbolInicial);
-            } catch (e) {
-                console.error(`❌ Error en ${fn}(${symbolInicial}):`, e);
-            }
-        }
-    });
+    notificarModulos(symbolInicial);
 });
