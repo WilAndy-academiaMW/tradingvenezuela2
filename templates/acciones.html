@@ -1,431 +1,339 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-     <title>Trading Venezuela (Bolsa de caracas)</title>
-   <link rel="icon" type="image/png" href="../static/img/logo.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.0.1/dist/chartjs-plugin-annotation.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link href="../static/css/acciones.css" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trading Venezuela (Bolsa de Caracas)</title>
+  <link rel="icon" type="image/png" href="../static/img/logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="../static/css/acciones.css" rel="stylesheet">
 </head>
 <body>
 
-    <!-- ========================================== -->
-    <!-- NAVBAR -->
-    <!-- ========================================== -->
-    
-    <nav class="navbar">
-  <div style="max-width: 1400px; margin: 0 auto; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;">
-    <a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
-      <span style="color: #fff; font-weight: 700; font-size: 16px;">📈 Trading Venezuela</span>
-    </a>
-    <div style="display: flex; gap: 20px;">
-      <a href="inicio.html" style="color: #93c5fd; font-size: 12px; text-decoration: none;">Inicio</a>
-      <a href="grafica.html" style="color: #6b7280; font-size: 12px; text-decoration: none;">grafica</a>
-      <a href="fundamental.html" style="color: #6b7280; font-size: 12px; text-decoration: none;">Fundamental</a>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="/" class="logo">
+        <img src="../static/img/logo.png" alt="Trading Venezuela" class="logo-img" />
+        <span class="logo-text">Trading Venezuela</span>
+      </a>
+
+      <button id="btn-nav-toggle" class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">
+        ☰
+      </button>
+
+      <div id="nav-menu" class="nav-menu">
+        <div class="nav-links">
+          <a href="inicio.html">Inicio</a>
+          <a href="grafica.html">Gráfica</a>
+          <a href="acciones.html" class="active">Acciones</a>
+          <a href="fundamental.html">Fundamental</a>
+        </div>
+
+       
+      </div>
     </div>
+  </nav>
+
+  <!-- SELECCIONAR ACTIVO -->
+  <section class="assets-section">
+    <div class="assets-grid">
+      <button class="asset-btn active" data-symbol="ABC.A" data-logo="ABC.png"><span>ABC.A</span></button>
+      <button class="asset-btn" data-symbol="BNC" data-logo="BNC.png"><span>BNC</span></button>
+      <button class="asset-btn" data-symbol="BPV" data-logo="BPV.png"><span>BPV</span></button>
+      <button class="asset-btn" data-symbol="BVCC" data-logo="BVCC.png"><span>BVCC</span></button>
+      <button class="asset-btn" data-symbol="BVL" data-logo="BVL.png"><span>BVL</span></button>
+      <button class="asset-btn" data-symbol="CCP.B" data-logo="CCP.png"><span>CCP.B</span></button>
+      <button class="asset-btn" data-symbol="CCR" data-logo="CCR.png"><span>CCR</span></button>
+      <button class="asset-btn" data-symbol="CGQ" data-logo="CGQ.png"><span>CGQ</span></button>
+      <button class="asset-btn" data-symbol="CRM.A" data-logo="CRM.png"><span>CRM.A</span></button>
+      <button class="asset-btn" data-symbol="DOM" data-logo="DOM.png"><span>DOM</span></button>
+      <button class="asset-btn" data-symbol="EFE" data-logo="EFE.png"><span>EFE</span></button>
+      <button class="asset-btn" data-symbol="ENV" data-logo="ENV.png"><span>ENV</span></button>
+      <button class="asset-btn" data-symbol="FNC" data-logo="FNC.png"><span>FNC</span></button>
+      <button class="asset-btn" data-symbol="FNV" data-logo="FNV.png"><span>FNV</span></button>
+      <button class="asset-btn" data-symbol="GMC.B" data-logo="GMC.png"><span>GMC.B</span></button>
+      <button class="asset-btn" data-symbol="GZL" data-logo="GZL.png"><span>GZL</span></button>
+      <button class="asset-btn" data-symbol="ICP.B" data-logo="ICP.png"><span>ICP.B</span></button>
+      <button class="asset-btn" data-symbol="IVC.A" data-logo="IVC.png"><span>IVC.A</span></button>
+      <button class="asset-btn" data-symbol="IVC.B" data-logo="IVC.png"><span>IVC.B</span></button>
+      <button class="asset-btn" data-symbol="MPA" data-logo="MPA.png"><span>MPA</span></button>
+      <button class="asset-btn" data-symbol="MTC.B" data-logo="MTC.png"><span>MTC.B</span></button>
+      <button class="asset-btn" data-symbol="MVZ.A" data-logo="MVZ.png"><span>MVZ.A</span></button>
+      <button class="asset-btn" data-symbol="MVZ.B" data-logo="MVZ.png"><span>MVZ.B</span></button>
+      <button class="asset-btn" data-symbol="PCP.B" data-logo="PCP.png"><span>PCP.B</span></button>
+      <button class="asset-btn" data-symbol="PGR" data-logo="PGR.png"><span>PGR</span></button>
+      <button class="asset-btn" data-symbol="PIV.B" data-logo="PIV.png"><span>PIV.B</span></button>
+      <button class="asset-btn" data-symbol="PTN" data-logo="PTN.png"><span>PTN</span></button>
+      <button class="asset-btn" data-symbol="RST" data-logo="RST.png"><span>RST</span></button>
+      <button class="asset-btn" data-symbol="RST.B" data-logo="RST.png"><span>RST.B</span></button>
+      <button class="asset-btn" data-symbol="SVS" data-logo="SVS.png"><span>SVS</span></button>
+      <button class="asset-btn" data-symbol="TDV.D" data-logo="TDV.png"><span>TDV.D</span></button>
+      <button class="asset-btn" data-symbol="TPG" data-logo="TPG.png"><span>TPG</span></button>
+      <button class="asset-btn" data-symbol="VNA.B" data-logo="VNA.png"><span>VNA.B</span></button>
+      <button class="asset-btn" data-symbol="VMV.B" data-logo="VMV.png"><span>VMV.B</span></button>
+    </div>
+  </section>
+
+  <!-- RESUMEN -->
+  <section class="chart-wrapper">
+    <div class="chart-container">
+      <div class="chart-header">
+        <span class="chart-title" id="chart-title">📊 RESUMEN</span>
+        <span class="chart-subtitle" id="chart-subtitle">Actualizado: --</span>
+      </div>
+
+      <div class="info-cards-grid">
+        <div style="background: rgba(96,165,250,0.05); border: 1px solid rgba(96,165,250,0.15); border-radius: 8px; padding: 10px;">
+          <div style="color: #6b7280; font-size: 9px; letter-spacing: 0.5px; margin-bottom: 4px;">SÍMBOLO</div>
+          <div id="info-simbolo" style="color: #fff; font-size: 14px; font-weight: bold;">--</div>
+        </div>
+        <div style="background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.15); border-radius: 8px; padding: 10px;">
+          <div style="color: #6b7280; font-size: 9px; letter-spacing: 0.5px; margin-bottom: 4px;">PRECIO</div>
+          <div id="info-precio" style="color: #ffd700; font-size: 14px; font-weight: bold;">--</div>
+        </div>
+        <div style="background: rgba(255,170,0,0.05); border: 1px solid rgba(255,170,0,0.15); border-radius: 8px; padding: 10px;">
+          <div style="color: #6b7280; font-size: 9px; letter-spacing: 0.5px; margin-bottom: 4px;">VARIACIÓN</div>
+          <div id="info-var" style="color: #ffaa00; font-size: 14px; font-weight: bold;">--</div>
+        </div>
+        <div style="background: rgba(248,113,113,0.05); border: 1px solid rgba(248,113,113,0.15); border-radius: 8px; padding: 10px;">
+          <div style="color: #6b7280; font-size: 9px; letter-spacing: 0.5px; margin-bottom: 4px;">CAPITALIZACIÓN</div>
+          <div id="info-capitali" style="color: #93c5fd; font-size: 12px; font-weight: bold; line-height: 1.4;">--</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOLUMEN HISTÓRICO -->
+  <div style="max-width: 1200px; margin: 24px auto; padding: 0 16px; position: relative; z-index: 1;">
+    <div style="background: #0a0a1a; padding: 16px; border-radius: 16px; border: 1px solid #1a1a3e;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <span style="color: #60a5fa; font-size: 13px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">
+          📊 VOLUMEN HISTÓRICO
+        </span>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <div style="display: flex; background: #1a1a3e; border-radius: 6px; overflow: hidden; border: 1px solid #2a2a5e;">
+            <button id="btn-divisa-bs" class="btn-toggle active" style="background: #2563eb; color: white; border: none; padding: 6px 12px; font-size: 11px; cursor: pointer; font-family: 'Courier New', monospace;">Bs.</button>
+            <button id="btn-divisa-usd" class="btn-toggle" style="background: transparent; color: #9ca3af; border: none; padding: 6px 12px; font-size: 11px; cursor: pointer; font-family: 'Courier New', monospace;">USD</button>
+          </div>
+          <div style="display: flex; background: #1a1a3e; border-radius: 6px; overflow: hidden; border: 1px solid #2a2a5e;">
+            <button id="btn-modo-total" class="btn-toggle active" style="background: #2563eb; color: white; border: none; padding: 6px 12px; font-size: 11px; cursor: pointer; font-family: 'Courier New', monospace;">TOTAL</button>
+            <button id="btn-modo-oc" class="btn-toggle" style="background: transparent; color: #9ca3af; border: none; padding: 6px 12px; font-size: 11px; cursor: pointer; font-family: 'Courier New', monospace;">O / C</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="height: 350px; width: 100%; position: relative;">
+        <canvas id="volumenChart"></canvas>
+      </div>
     </div>
   </div>
-    </nav>
 
-    <!-- ========================================== -->
-    <!-- SELECCIONAR ACTIVO -->
-    <!-- ========================================== -->
-     <section class="assets-section">
-    <!-- --- Emisoras BVC (logos desde bolsadecaracas.com) --- -->
-    <div class="assets-grid">
-        <button class="asset-btn active" data-symbol="ABC.A" data-logo="ABC.png">
-            <span>ABC.A</span>
-        </button>
-        <button class="asset-btn" data-symbol="BNC" data-logo="BNC.png">
-            <span>BNC</span>
-        </button>
-        <button class="asset-btn" data-symbol="BPV" data-logo="BPV.png">
-            <span>BPV</span>
-        </button>
-        <button class="asset-btn" data-symbol="BVCC" data-logo="BVCC.png">
-            <span>BVCC</span>
-        </button>
-        <button class="asset-btn" data-symbol="BVL" data-logo="BVL.png">
-            <span>BVL</span>
-        </button>
-        <button class="asset-btn" data-symbol="CCP.B" data-logo="CCP.png">
-            <span>CCP.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="CCR" data-logo="CCR.png">
-            <span>CCR</span>
-        </button>
-        <button class="asset-btn" data-symbol="CGQ" data-logo="CGQ.png">
-            <span>CGQ</span>
-        </button>
-        <button class="asset-btn" data-symbol="CRM.A" data-logo="CRM.png">
-            <span>CRM.A</span>
-        </button>
-        <button class="asset-btn" data-symbol="DOM" data-logo="DOM.png">
-            <span>DOM</span>
-        </button>
-        <button class="asset-btn" data-symbol="EFE" data-logo="EFE.png">
-            <span>EFE</span>
-        </button>
-        <button class="asset-btn" data-symbol="ENV" data-logo="ENV.png">
-            <span>ENV</span>
-        </button>
-        <button class="asset-btn" data-symbol="FNC" data-logo="FNC.png">
-            <span>FNC</span>
-        </button>
-        <button class="asset-btn" data-symbol="FNV" data-logo="FNV.png">
-            <span>FNV</span>
-        </button>
-        <button class="asset-btn" data-symbol="GMC.B" data-logo="GMC.png">
-            <span>GMC.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="GZL" data-logo="GZL.png">
-            <span>GZL</span>
-        </button>
-        <button class="asset-btn" data-symbol="ICP.B" data-logo="ICP.png">
-            <span>ICP.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="IVC.A" data-logo="IVC.png">
-            <span>IVC.A</span>
-        </button>
-        <button class="asset-btn" data-symbol="IVC.B" data-logo="IVC.png">
-            <span>IVC.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="MPA" data-logo="MPA.png">
-            <span>MPA</span>
-        </button>
-        <button class="asset-btn" data-symbol="MTC.B" data-logo="MTC.png">
-            <span>MTC.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="MVZ.A" data-logo="MVZ.png">
-            <span>MVZ.A</span>
-        </button>
-        <button class="asset-btn" data-symbol="MVZ.B" data-logo="MVZ.png">
-            <span>MVZ.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="PCP.B" data-logo="PCP.png">
-            <span>PCP.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="PGR" data-logo="PGR.png">
-            <span>PGR</span>
-        </button>
-        <button class="asset-btn" data-symbol="PIV.B" data-logo="PIV.png">
-            <span>PIV.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="PTN" data-logo="PTN.png">
-            <span>PTN</span>
-        </button>
-        <button class="asset-btn" data-symbol="RST" data-logo="RST.png">
-            <span>RST</span>
-        </button>
-        <button class="asset-btn" data-symbol="RST" data-logo="RST.png">
-            <span>RST.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="SVS" data-logo="SVS.png">
-            <span>SVS</span>
-        </button>
-        <button class="asset-btn" data-symbol="TDV.D" data-logo="TDV.png">
-            <span>TDV.D</span>
-        </button>
-        <button class="asset-btn" data-symbol="TPG" data-logo="TPG.png">
-            <span>TPG</span>
-        </button>
-        <button class="asset-btn" data-symbol="VNA.B" data-logo="VNA.png">
-            <span>VNA.B</span>
-        </button>
-        <button class="asset-btn" data-symbol="VMV.B" data-logo="VMV.png">
-            <span>VMV.B</span>
-        </button>
-    </div>
-</section>
+  <!-- LIBRO DE ÓRDENES -->
+  <div class="orderbook-wrap">
+    <div class="orderbook-card">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 0 10px 6px 10px; border-bottom: 1px solid #1f1f40; font-size: 12px; font-weight: bold; color: #6b7280;">
+        <span style="text-align: left;">CANTIDAD</span>
+        <span style="text-align: center;">VALOR (Bs.)</span>
+        <span style="text-align: right;">OFERTA (PRICE ↓)</span>
+      </div>
 
-    <!-- ========================================== -->
-    <!-- GRÁFICA CON PRECIO EN ESQUINA -->
-    <!-- ========================================== -->
-<section class="chart-wrapper">
-    <div class="chart-container">
+      <div id="tabla-asks" style="display: flex; flex-direction: column; gap: 3px; margin-top: 6px; height: 170px; overflow-y: auto;"></div>
 
-        <!-- HEADER -->
-        <div class="chart-header">
-            <span class="chart-title" id="chart-title">📊 RESUMEN</span>
-            <span class="chart-subtitle" id="chart-subtitle">Actualizado: --</span>
+      <div style="padding: 10px 4px; display: flex; flex-direction: column; gap: 6px; text-align: center; border-top: 1px solid #1f1f40; border-bottom: 1px solid #1f1f40; margin: 6px 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: bold; letter-spacing: 1px; color: #6b7280;">
+          <span id="dominancia-label" style="transition: color 0.3s;">--- DOMINIO / PRECIO ---</span>
+          <span id="dominancia-porcentaje" style="color: #9ca3af; font-size: 11px;">50%</span>
         </div>
-
-        <!-- 4 TARJETAS DE INFO -->
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 12px 16px;">
-            <div style="background: rgba(96,165,250,0.05); border: 1px solid rgba(96,165,250,0.15); border-radius: 8px; padding: 10px;">
-                <div style="color: #6b7280; font-size: 9px; letter-spacing: 0.5px; margin-bottom: 4px;">SÍMBOLO</div>
-                <div id="info-simbolo" style="color: #fff; font-size: 14px; font-weight: bold;">--</div>
-            </div>
-            <div style="background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.15); border-radius: 8px; padding: 10px;">
-                <div style="color: #6b7280; font-size: 9px; letter-spacing: 0.5px; margin-bottom: 4px;">PRECIO</div>
-                <div id="info-precio" style="color: #ffd700; font-size: 14px; font-weight: bold;">--</div>
-            </div>
-            <div style="background: rgba(255,170,0,0.05); border: 1px solid rgba(255,170,0,0.15); border-radius: 8px; padding: 10px;">
-                <div style="color: #6b7280; font-size: 9px; letter-spacing: 0.5px; margin-bottom: 4px;">VARIACIÓN</div>
-                <div id="info-var" style="color: #ffaa00; font-size: 14px; font-weight: bold;">--</div>
-            </div>
-            <div style="background: rgba(248,113,113,0.05); border: 1px solid rgba(248,113,113,0.15); border-radius: 8px; padding: 10px;">
-                <div style="color: #6b7280; font-size: 9px; letter-spacing: 0.5px; margin-bottom: 4px;">CAPITALIZACIÓN</div>
-                <div id="info-capitali" style="color: #93c5fd; font-size: 12px; font-weight: bold; line-height: 1.4;">--</div>
-            </div>
+        <div style="width: 100%; height: 5px; background: #1f1f40; border-radius: 3px; overflow: hidden; display: flex;">
+          <div id="barra-ventas" style="height: 100%; width: 50%; background: #ef4444; transition: width 0.4s ease, background 0.4s ease;"></div>
+          <div id="barra-compras" style="height: 100%; width: 50%; background: #34d399; transition: width 0.4s ease, background 0.4s ease;"></div>
         </div>
-        
+      </div>
 
+      <div id="tabla-bids" style="display: flex; flex-direction: column; gap: 3px; height: 170px; overflow-y: auto;"></div>
     </div>
-</section>
+  </div>
 
-<!-- ========================================== -->
-<!-- GRÁFICA DE VOLUMEN HISTÓRICO -->
-<!-- ========================================== -->
-<div style="max-width: 1200px; margin: 24px auto; padding: 0 16px; position: relative; z-index: 1;">
+  <!-- VELA DELTA -->
+  <div style="max-width: 1200px; margin: 24px auto; padding: 0 16px;">
     <div style="background: #0a0a1a; padding: 16px; border-radius: 16px; border: 1px solid #1a1a3e;">
-        
-        <!-- Header y Controles -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-            <span style="color: #60a5fa; font-size: 13px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">
-                📊 VOLUMEN HISTÓRICO
-            </span>
-            
-            <div style="display: flex; gap: 10px;">
-                <!-- Selector de Divisa -->
-                <div style="display: flex; background: #1a1a3e; border-radius: 6px; overflow: hidden; border: 1px solid #2a2a5e;">
-                    <button id="btn-divisa-bs" class="btn-toggle active" style="background: #2563eb; color: white; border: none; padding: 6px 12px; font-size: 11px; cursor: pointer; font-family: 'Courier New', monospace;">Bs.</button>
-                    <button id="btn-divisa-usd" class="btn-toggle" style="background: transparent; color: #9ca3af; border: none; padding: 6px 12px; font-size: 11px; cursor: pointer; font-family: 'Courier New', monospace;">USD</button>
-                </div>
-
-                <!-- Selector de Modo -->
-                <div style="display: flex; background: #1a1a3e; border-radius: 6px; overflow: hidden; border: 1px solid #2a2a5e;">
-                    <button id="btn-modo-total" class="btn-toggle active" style="background: #2563eb; color: white; border: none; padding: 6px 12px; font-size: 11px; cursor: pointer; font-family: 'Courier New', monospace;">TOTAL</button>
-                    <button id="btn-modo-oc" class="btn-toggle" style="background: transparent; color: #9ca3af; border: none; padding: 6px 12px; font-size: 11px; cursor: pointer; font-family: 'Courier New', monospace;">O / C</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Contenedor de la Gráfica (CON ALTURA FIJA Y RELATIVA) -->
-        <div style="height: 350px; width: 100%; position: relative;">
-            <canvas id="volumenChart"></canvas>
-        </div>
-
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+        <span style="color: #f87171; font-size: 13px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">📈 VELA DELTA book</span>
+        <span style="color: #64748b; font-size: 9px; font-family: 'Courier New', monospace;">Línea: Precio · Burbuja: Volumen · Color: Delta</span>
+      </div>
+      <div style="height: 400px; position: relative; display: flex; flex-direction: column; overflow: hidden;">
+        <canvas id="velaDeltaChart" style="width: 100%; height: 100%; display: block; flex: 1; min-height: 0;"></canvas>
+      </div>
     </div>
-</div>
-<!-- ========================================== -->
+  </div>
 
-<!-- ========================================== -->
-<!--libro de orednes-->
-<!-- ========================================== -->
-<div style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 20px;">
-    <div style="background: linear-gradient(145deg, #0a0a1a, #060612); border: 1px solid #1a1a3e; border-radius: 12px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); font-family: 'Courier New', monospace; width: 75%; ">
-        
-        <!-- Cabecera con 3 columnas -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 0 10px 6px 10px; border-bottom: 1px solid #1f1f40; font-size: 12px; font-weight: bold; color: #6b7280;">
-            <span style="text-align: left;">CANTIDAD</span>
-            <span style="text-align: center;">VALOR (Bs.)</span>
-            <span style="text-align: right;">OFERTA (PRICE ↓)</span>
-        </div>
-
-        <!-- ASKS (Ventas) -> 6 filas exactas -->
-        <div id="tabla-asks" style="display: flex; flex-direction: column; gap: 3px; margin-top: 6px; height: 170px; overflow: hidden;"></div>
-
-        <!-- Separador Central con Medidor de Dominancia -->
-        <div style="padding: 10px 4px; display: flex; flex-direction: column; gap: 6px; text-align: center; border-top: 1px solid #1f1f40; border-bottom: 1px solid #1f1f40; margin: 6px 0;">
-            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: bold; letter-spacing: 1px; color: #6b7280;">
-                <span id="dominancia-label" style="transition: color 0.3s;">--- DOMINIO / PRECIO ---</span>
-                <span id="dominancia-porcentaje" style="color: #9ca3af; font-size: 11px;">50%</span>
-            </div>
-            <div style="width: 100%; height: 5px; background: #1f1f40; border-radius: 3px; overflow: hidden; display: flex;">
-                <div id="barra-ventas" style="height: 100%; width: 50%; background: #ef4444; transition: width 0.4s ease, background 0.4s ease;"></div>
-                <div id="barra-compras" style="height: 100%; width: 50%; background: #34d399; transition: width 0.4s ease, background 0.4s ease;"></div>
-            </div>
-        </div>
-
-        <!-- BIDS (Compras) -> 6 filas exactas -->
-        <div id="tabla-bids" style="display: flex; flex-direction: column; gap: 3px; height: 170px; overflow: hidden;"></div>
-    </div>
-</div>
-
-<!-- ========================================== -->
-<!-- DELTA CVD (ocupa todo el ancho) -->
-<!-- ========================================== 
-<div class="delta-wrapper">
-    <div class="delta-container">
-        <div class="chart-header">
-            <span style="color: #60a5fa; font-size: 11px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">📊 DELTA - COMPRAS vs VENTAS</span>
-            <span style="color: #555; font-size: 8px; font-family: 'Courier New', monospace;">Arrastra scroll para ver historial</span>
-        </div>
-        <div id="power-status" style="text-align: center;font-size: 10px;font-family: 'Courier New', monospace;font-weight: bold;margin: 5px 0;padding: 5px;background: rgba(255,255,255,0.03);border-radius: 4px;letter-spacing: 0.5px;">
-          ANALIZANDO FLUJO...
-        </div>
-
-
-        <canvas id="deltaChart"></canvas>
-       
-    </div>
-</div>-->
-
-
-<!-- ========================================== -->
-<!-- VELA DELTA (precio + burbujas de volumen) -->
-<!-- ========================================== -->
-<div style="max-width: 1200px; margin: 24px auto; padding: 0 16px;">
-    <div style="background: #0a0a1a; padding: 16px; border-radius: 16px; border: 1px solid #1a1a3e;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <span style="color: #f87171; font-size: 13px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">📈 VELA DELTA book</span>
-            <span style="color: #555; font-size: 9px; font-family: 'Courier New', monospace;">Línea: Precio · Burbuja: Volumen · Color: Delta</span>
-        </div>
-        <div style="height: 400px; position: relative; display: flex; flex-direction: column; overflow: hidden;">
-            <canvas id="velaDeltaChart" style="width: 100%; height: 100%; display: block; flex: 1; min-height: 0;"></canvas>
-        </div>
-    </div>
-</div>
-<!-- ========================================== -->
-<!-- DELTA BOOK - VENTAS | DOMINANCIA | COMPRAS -->
-<!-- ========================================== -->
-<div style="max-width: 1200px; margin: 24px auto 0; padding: 0 16px;">
+  <!-- DELTA BOOK -->
+  <div style="max-width: 1200px; margin: 24px auto 0; padding: 0 16px;">
     <div style="background: #0a0a1a; border-radius: 16px; border: 1px solid #1a1a3e; overflow: hidden;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-bottom: 1px solid #1a1a3e;">
+        <span style="color: #f87171; font-size: 13px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">📊 DELTA BOOK</span>
+        <span id="precio-actual-delta" style="color: #ffd700; font-size: 13px; font-family: 'Courier New', monospace; font-weight: bold;">💰 $0.00</span>
+      </div>
 
-        <!-- HEADER -->
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid #1a1a3e;">
-            <span style="color: #f87171; font-size: 13px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">📊 DELTA BOOK</span>
-            <span id="precio-actual-delta" style="color: #ffd700; font-size: 13px; font-family: 'Courier New', monospace; font-weight: bold;">💰 $0.00</span>
+      <div class="delta-book-scroll" style="background: rgba(239, 68, 68, 0.05); padding: 12px 16px;">
+        <div class="delta-book-grid" style="color: #ff6b6b; border-bottom: 1px solid rgba(255,107,107,0.15);">
+          <span>HORA</span><span>PRECIO</span><span>ASK</span><span>BID</span><span>VOLUMEN</span><span>BS</span>
+          <span style="text-align: right;">DELTA</span>
         </div>
+        <div id="delta-asks" style="min-width: 540px; max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px;"></div>
+      </div>
 
-        <!-- VENTAS (Arriba) -->
-        <div style="background: rgba(239, 68, 68, 0.05); padding: 12px 16px;">
-            <!-- CABECERA VENTAS -->
-            <div style="display: grid; grid-template-columns: 70px 80px 65px 65px 90px 80px 1fr; gap: 4px; font-size: 9px; font-weight: 700; color: #ff6b6b; padding: 0 4px 6px 4px; border-bottom: 1px solid rgba(255,107,107,0.15); letter-spacing: 0.3px;">
-                <span>HORA</span>
-                <span>PRECIO</span>
-                <span>ASK</span>
-                <span>BID</span>
-                <span>VOLUMEN</span>
-                <span>BS</span>
-                <span style="text-align: right;">DELTA</span>
-            </div>
-            <!-- CONTENEDOR VENTAS -->
-            <div id="delta-asks" style="max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px;">
-                <!-- JS llena esto -->
-            </div>
+      <div style="background: #0f172a; padding: 14px 20px; border-top: 1px solid #1f2937; border-bottom: 1px solid #1f2937;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <span style="color: #00ff88; font-size: 10px; font-weight: bold;">🟢 COMPRADORES</span>
+          <span style="color: #ffaa00; font-size: 11px; font-weight: bold; font-family: 'Courier New', monospace;" id="dominancia-porcentaje-delta">50% / 50%</span>
+          <span style="color: #ff6b6b; font-size: 10px; font-weight: bold;">🔴 VENDEDORES</span>
         </div>
+        <div style="position: relative; width: 100%; height: 24px; background: #1a1a2e; border-radius: 12px; overflow: hidden;">
+          <div id="dominance-fill-delta" style="width: 50%; height: 100%; background: linear-gradient(90deg, #00ff88, #ffaa00, #ff6b6b); border-radius: 12px; transition: width 0.5s ease;"></div>
+          <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 10px; font-weight: bold; text-shadow: 0 0 10px rgba(0,0,0,0.9);">
+            ⚖️ <span id="dominancia-texto-delta">50% / 50%</span>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+          <span style="color: #00ff88; font-size: 8px;">0% COMPRA</span>
+          <span style="color: #ffaa00; font-size: 8px;">⚖️ EQUILIBRIO</span>
+          <span style="color: #ff6b6b; font-size: 8px;">100% VENTA</span>
+        </div>
+        <div id="market-sentiment-delta" style="text-align: center; color: #ffaa00; font-size: 11px; font-weight: bold; margin-top: 6px;">MERCADO EQUILIBRADO</div>
+      </div>
 
-        <!-- DOMINANCIA -->
-        <div style="background: #0f172a; padding: 14px 20px; border-top: 1px solid #1f2937; border-bottom: 1px solid #1f2937;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="color: #00ff88; font-size: 10px; font-weight: bold;">🟢 COMPRADORES</span>
-                <span style="color: #ffaa00; font-size: 11px; font-weight: bold; font-family: 'Courier New', monospace;" id="dominancia-porcentaje-delta">50% / 50%</span>
-                <span style="color: #ff6b6b; font-size: 10px; font-weight: bold;">🔴 VENDEDORES</span>
-            </div>
-            <div style="position: relative; width: 100%; height: 24px; background: #1a1a2e; border-radius: 12px; overflow: hidden;">
-                <div id="dominance-fill-delta" style="width: 50%; height: 100%; background: linear-gradient(90deg, #00ff88, #ffaa00, #ff6b6b); border-radius: 12px; transition: width 0.5s ease;"></div>
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 10px; font-weight: bold; text-shadow: 0 0 10px rgba(0,0,0,0.9);">
-                    ⚖️ <span id="dominancia-texto-delta">50% / 50%</span>
-                </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-top: 4px;">
-                <span style="color: #00ff88; font-size: 8px;">0% COMPRA</span>
-                <span style="color: #ffaa00; font-size: 8px;">⚖️ EQUILIBRIO</span>
-                <span style="color: #ff6b6b; font-size: 8px;">100% VENTA</span>
-            </div>
-            <div id="market-sentiment-delta" style="text-align: center; color: #ffaa00; font-size: 11px; font-weight: bold; margin-top: 6px;">MERCADO EQUILIBRADO</div>
+      <div class="delta-book-scroll" style="background: rgba(0, 255, 136, 0.05); padding: 12px 16px;">
+        <div class="delta-book-grid" style="color: #00ff88; border-bottom: 1px solid rgba(0,255,136,0.15);">
+          <span>HORA</span><span>PRECIO</span><span>ASK</span><span>BID</span><span>VOLUMEN</span><span>BS</span>
+          <span style="text-align: right;">DELTA</span>
         </div>
+        <div id="delta-bids" style="min-width: 540px; max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px;"></div>
+      </div>
+    </div>
+  </div>
 
-        <!-- COMPRAS (Abajo) -->
-        <div style="background: rgba(0, 255, 136, 0.05); padding: 12px 16px;">
-            <!-- CABECERA COMPRAS -->
-            <div style="display: grid; grid-template-columns: 70px 80px 65px 65px 90px 80px 1fr; gap: 4px; font-size: 9px; font-weight: 700; color: #00ff88; padding: 0 4px 6px 4px; border-bottom: 1px solid rgba(0,255,136,0.15); letter-spacing: 0.3px;">
-                <span>HORA</span>
-                <span>PRECIO</span>
-                <span>ASK</span>
-                <span>BID</span>
-                <span>VOLUMEN</span>
-                <span>BS</span>
-                <span style="text-align: right;">DELTA</span>
-            </div>
-            <!-- CONTENEDOR COMPRAS -->
-            <div id="delta-bids" style="max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px;">
-                <!-- JS llena esto -->
-            </div>
+  <!-- DELTA FLOW BVC 4 CUADRANTES -->
+  <div style="max-width: 1200px; margin: 24px auto 0; padding: 0 16px;">
+  <div style="background: #0a0c12; border-radius: 14px; border: 1px solid #161d2b; overflow: hidden; font-family: 'Courier New', monospace;">
+    
+    <!-- HEADER CON FECHA, PRECIO Y BOTÓN TOP 7 / TODAS -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 20px; border-bottom: 1px solid #161d2b; background: #090b10;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span id="titulo-delta-bvc" style="color: #94a3b8; font-size: 12px; font-weight: bold; letter-spacing: 0.9px;">⚡ DELTA FLOW BVC</span>
+        <span id="bvc-fecha-ref" style="color: #64748b; font-size: 11px;">📅 ----/--/--</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <button id="btn-toggle-bvc-limite" type="button" style="background: #111827; color: #cbd5e1; border: 1px solid #263248; border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: bold; cursor: pointer; font-family: 'Courier New', monospace;">
+          Ver todas
+        </button>
+        <span id="bvc-hora-ref" style="color: #64748b; font-size: 11px;">--:--:--</span>
+        <span style="color: #64748b; font-size: 10px; letter-spacing: 1px;">PRECIO ACTUAL:</span>
+        <span id="bvc-ref-precio" style="color: #ffd700; font-size: 18px; font-weight: bold;">Bs 0,00</span>
+      </div>
+    </div>
+
+    <!-- CUERPO: 2 COLUMNAS (ASK | BIS) -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: #0a0c12;">
+      
+      <!-- IZQUIERDA: ASK -->
+      <div style="border-right: 1px solid #161d2b; padding: 12px;">
+        <div style="text-align: center; color: #ff5252; font-size: 11px; font-weight: bold; letter-spacing: 1px; border-bottom: 1px solid #161d2b; padding-bottom: 8px; margin-bottom: 8px;">
+          ▼ ASK · VENDEDORES
         </div>
+        <div id="bvc-lista-ask" style="display: flex; flex-direction: column; gap: 4px;"></div>
+      </div>
+
+      <!-- DERECHA: BIS -->
+      <div style="padding: 12px;">
+        <div style="text-align: center; color: #00e676; font-size: 11px; font-weight: bold; letter-spacing: 1px; border-bottom: 1px solid #161d2b; padding-bottom: 8px; margin-bottom: 8px;">
+          ▲ BIS · COMPRADORES
+        </div>
+        <div id="bvc-lista-bis" style="display: flex; flex-direction: column; gap: 4px;"></div>
+      </div>
 
     </div>
-</div>
 
-<div style="max-width: 1200px; margin: 24px auto 0; padding: 0 16px;">
-    <div style="background: #0a0a1a; border-radius: 16px; border: 1px solid #1a1a3e; overflow: hidden; font-family: 'Courier New', monospace;">
-
-        <!-- HEADER -->
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid #1a1a3e;">
-            <span id="titulo-delta-bvc" style="color: #38bdf8; font-size: 13px; font-weight: bold; letter-spacing: 1px;">⚡ DELTA FLOW BVC · BID / ASK</span>
-            <span id="precio-actual-bvc" style="color: #ffd700; font-size: 13px; font-weight: bold;">Bs 0,00</span>
-        </div>
-
-        <!-- CABECERAS IZQUIERDA (BID) / CENTRO (PRECIOS) / DERECHA (ASK) -->
-        <div style="background: #0f172a; padding: 12px 16px;">
-            <div style="display: grid; grid-template-columns: 1fr 180px 1fr; gap: 10px; align-items: center; font-size: 10px; font-weight: 700; color: #94a3b8; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); letter-spacing: 0.5px;">
-                <div style="display: grid; grid-template-columns: 74px 70px 84px 1fr; gap: 6px; color: #00ff88;">
-                    <span>HORA</span>
-                    <span style="text-align: right;">TÍTULOS</span>
-                    <span style="text-align: right;">MONTO</span>
-                    <span style="text-align: right;">BID</span>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; text-align: center; color: #e2e8f0; border-left: 1px solid rgba(255,255,255,0.12); border-right: 1px solid rgba(255,255,255,0.12);">
-                    <span style="color: #00ff88;">P. BID</span>
-                    <span style="color: #ff6b6b;">P. ASK</span>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 84px 70px 74px; gap: 6px; color: #ff6b6b;">
-                    <span>ASK</span>
-                    <span>MONTO</span>
-                    <span>TÍTULOS</span>
-                    <span style="text-align: right;">HORA</span>
-                </div>
-            </div>
-
-            <!-- FILAS LADO A LADO -->
-            <div id="bvc-bid-ask-lista" style="max-height: 580px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin-top: 8px;">
-                <!-- JS llena esto -->
-            </div>
-        </div>
-
-        <!-- BARRA DE DOMINANCIA ABAJO -->
-        <div style="background: #0f172a; padding: 14px 20px; border-top: 1px solid #1f2937;">
-            <div style="display: flex; width: 100%; height: 22px; background: #1a1a2e; border-radius: 11px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08);">
-                <div id="bvc-dom-bid-bar" style="width: 50%; height: 100%; background: linear-gradient(90deg, #00c853, #00ff88); transition: width 0.35s ease;"></div>
-                <div id="bvc-dom-ask-bar" style="width: 50%; height: 100%; background: linear-gradient(90deg, #ff6b6b, #d50000); transition: width 0.35s ease;"></div>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; font-weight: bold;">
-                <span id="bvc-dom-bid-txt" style="color: #00ff88;">BID 50,0%</span>
-                <span id="bvc-delta-neto-txt" style="color: #ffaa00;">DELTA: 0</span>
-                <span id="bvc-dom-ask-txt" style="color: #ff6b6b;">ASK 50,0%</span>
-            </div>
-
-            <div id="bvc-sentimiento-txt" style="text-align: center; color: #ffaa00; font-size: 11px; font-weight: bold; margin-top: 4px;">
-                MERCADO EQUILIBRADO
-            </div>
-        </div>
-
+    <!-- BARRA DE DOMINANCIA -->
+    <div style="background: #090b10; padding: 14px 20px; border-top: 1px solid #161d2b;">
+      <div style="position: relative; width: 100%; height: 20px; background: #171c26; border-radius: 10px; overflow: hidden;">
+        <div id="bvc-dom-bar" style="width: 50%; height: 100%; background: linear-gradient(90deg, #00e676 0%, #fbbf24 50%, #ff5252 100%); border-radius: 10px; transition: width 0.35s ease;"></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 8px; font-size: 11px; font-weight: bold;">
+        <span id="bvc-dom-ask-txt" style="color: #ff5252;">● VENDEDORES</span>
+        <span id="bvc-dom-pct-txt" style="color: #fbbf24; text-align: center;">50.0% / 50.0%</span>
+        <span id="bvc-dom-bis-txt" style="color: #00e676; text-align: right;">COMPRADORES ●</span>
+      </div>
     </div>
+
+  </div>
 </div>
 
+  <!-- SCRIPTS DE LA VISTA -->
+  <script src="../static/js/acciones/app.js"></script>
+  <script src="../static/js/acciones/book.js"></script>
+  <script src="../static/js/acciones/resumen.js"></script>
+  <script src="../static/js/acciones/volumen.js"></script>
+  <script src="../static/js/acciones/vela.js"></script>
+  <script src="../static/js/acciones/delta_book.js"></script>
+  <script src="../static/js/acciones/delta.js"></script>
+  <script src="../static/js/acciones/delta_bvc_cuadrantes.js"></script>
 
-<script src="../static/js/acciones/app.js"></script>
-<script src="../static/js/acciones/book.js"></script>
-<script src="../static/js/acciones/resumen.js"></script>
-<script src="../static/js/acciones/volumen.js"></script>
-<script src="../static/js/acciones/vela.js"></script>
-<script src="../static/js/acciones/delta_book.js"></script>
+  <!-- Menú responsive -->
+  <script>
+    (() => {
+      const btn = document.getElementById('btn-nav-toggle');
+      const menu = document.getElementById('nav-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', () => {
+        const open = menu.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    })();
+  </script>
 
-<script src="../static/js/acciones/delta.js"></script>
-<!--
+  <!-- FIREBASE AUTH -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "tu-proyecto.firebaseapp.com",
+      projectId: "tu-proyecto",
+      storageBucket: "tu-proyecto.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:abcdef"
+    };
 
--->
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
 
+    onAuthStateChanged(auth, (user) => {
+      const btnLogin = document.getElementById('btn-login');
+      const btnRegister = document.getElementById('btn-register');
+      if (!btnLogin || !btnRegister) return;
 
+      if (user) {
+        btnLogin.textContent = "Mi Perfil";
+        btnLogin.href = "templates/perfil.html";
+        btnLogin.style.backgroundColor = "#10b981";
+        btnLogin.style.color = "#052e16";
+        btnLogin.classList.add("single-mode");
+        btnRegister.style.display = "none";
+      } else {
+        btnLogin.textContent = "Iniciar sesión";
+        btnLogin.href = "templates/login.html";
+        btnLogin.style.backgroundColor = "#3b82f6";
+        btnLogin.style.color = "#ffffff";
+        btnLogin.classList.remove("single-mode");
+        btnRegister.style.display = "inline-flex";
+      }
+    });
+  </script>
 </body>
 </html>

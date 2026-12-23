@@ -3,26 +3,156 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Trading Venezuela (Bolsa de caracas)</title>
-   <link rel="icon" type="image/png" href="static/img/logo.png">
+  <title>Trading Venezuela (Bolsa de Caracas)</title>
+  <link rel="icon" type="image/png" href="../static/img/logo.png">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/inicio.css">
+  <link rel="stylesheet" href="../static/css/inicio.css">
+  <style>
+    /* Ajustes puntuales de navbar y responsive sin romper inicio.css */
+    .navbar {
+      background: #0a0c12;
+      border-bottom: 1px solid #161d2b;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .navbar-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none !important;
+      border-bottom: none !important;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+    .logo-img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .nav-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #f8fafc;
+      background: rgba(59, 130, 246, 0.14);
+    }
+    .auth-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-auth {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-auth:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-login {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+    .btn-register {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid #2b3850;
+    }
+    .nav-toggle {
+      display: none;
+      background: #111827;
+      color: #e2e8f0;
+      border: 1px solid #263248;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    @media (max-width: 820px) {
+      .nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .nav-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #0a0c12;
+        border-bottom: 1px solid #161d2b;
+        padding: 14px 18px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .nav-menu.open { display: flex; }
+      .nav-links { flex-direction: column; align-items: stretch; gap: 4px; }
+      .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .auth-actions .btn-auth.single-mode { grid-column: 1 / -1; }
+    }
+  </style>
 </head>
 <body>
 
   <!-- NAVBAR -->
   <nav class="navbar">
     <div class="navbar-container">
-      <a href="/" class="logo" >
+      <a href="/" class="logo">
+        <img src="../static/img/logo.png" alt="Trading Venezuela" class="logo-img" />
         <span class="logo-text">Trading Venezuela</span>
       </a>
-      <div class="nav-links">
-        <a href="templates/login.html" id="btn-auth" style="background-color: #3b82f6; color: white; padding: 5px 15px; border-radius: 5px; text-decoration: none; margin-left: 15px;">Iniciar Sesión</a>
+
+      <button id="btn-nav-toggle" class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">
+        ☰
+      </button>
+
+      <div id="nav-menu" class="nav-menu">
+        
+
+        <div class="auth-actions">
+          <a id="btn-login" href="templates/login.html" class="btn-auth btn-login">Iniciar sesión</a>
+           </div>
       </div>
     </div>
   </nav>
 
-  <!-- (El resto de tu HTML sigue igual...) -->
+  <!-- HEADER -->
   <header class="page-header">
     <div class="page-header-inner">
       <div>
@@ -72,14 +202,26 @@
     </section>
   </main>
 
-  <script src="static/js/inicio.js"></script>
+  <script src="../static/js/inicio.js"></script>
 
-  <!-- 👇 SCRIPTS DE FIREBASE 👇 -->
+  <!-- Menú responsive -->
+  <script>
+    (() => {
+      const btn = document.getElementById('btn-nav-toggle');
+      const menu = document.getElementById('nav-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', () => {
+        const open = menu.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    })();
+  </script>
+
+  <!-- SCRIPTS DE FIREBASE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-    // REEMPLAZA ESTO CON TU firebaseConfig DE FIREBASE
     const firebaseConfig = {
       apiKey: "TU_API_KEY",
       authDomain: "tu-proyecto.firebaseapp.com",
@@ -92,17 +234,25 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
-    // Cambiar el botón si el usuario ya está logueado
     onAuthStateChanged(auth, (user) => {
-      const btn = document.getElementById('btn-auth');
+      const btnLogin = document.getElementById('btn-login');
+      const btnRegister = document.getElementById('btn-register');
+      if (!btnLogin || !btnRegister) return;
+
       if (user) {
-        btn.textContent = "Mi Perfil / Salir";
-        btn.style.backgroundColor = "#10b981"; // Verde
-        btn.href = "templates/perfil.html";
+        btnLogin.textContent = "Mi Perfil";
+        btnLogin.href = "templates/perfil.html";
+        btnLogin.style.backgroundColor = "#10b981";
+        btnLogin.style.color = "#052e16";
+        btnLogin.classList.add("single-mode");
+        btnRegister.style.display = "none";
       } else {
-        btn.textContent = "Iniciar Sesión / Registrarse";
-        btn.style.backgroundColor = "#3b82f6"; // Azul
-        btn.href = "templates/login.html";
+        btnLogin.textContent = "Iniciar sesión";
+        btnLogin.href = "templates/login.html";
+        btnLogin.style.backgroundColor = "#3b82f6";
+        btnLogin.style.color = "#ffffff";
+        btnLogin.classList.remove("single-mode");
+        btnRegister.style.display = "inline-flex";
       }
     });
   </script>

@@ -5,22 +5,224 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Acceso - Trading Venezuela</title>
   <style>
-    body { background-color: #0b0e11; color: #d1d4dc; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-    .container { background: #1e222d; padding: 30px; border-radius: 10px; width: 100%; max-width: 400px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-    h2 { text-align: center; margin-bottom: 20px; color: #fff; }
-    input { width: 100%; padding: 10px; margin-bottom: 15px; background: #2a2e39; border: 1px solid #485c7b; color: white; border-radius: 5px; box-sizing: border-box; }
-    
-    /* Estilos para el contenedor del input de contraseña y su botón */
-    .password-container { position: relative; margin-bottom: 15px; }
-    .password-container input { margin-bottom: 0; padding-right: 50px; }
-    .toggle-pass { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 13px; padding: 4px 8px; width: auto; font-weight: normal; margin: 0; }
-    .toggle-pass:hover { color: #fff; background: none; }
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0b0e11;
+      color: #d1d4dc;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .container {
+      background: #131823;
+      border: 1px solid #1f2937;
+      padding: 32px 28px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    h2 {
+      text-align: center;
+      margin: 0 0 22px;
+      color: #f8fafc;
+      font-size: 22px;
+      letter-spacing: 0.3px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: #3b82f6;
+    }
 
-    button { width: 100%; padding: 10px; background: #3b82f6; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-bottom: 10px; }
-    button:hover { background: #2563eb; }
-    .toggle-link { text-align: center; display: block; color: #3b82f6; cursor: pointer; font-size: 14px; margin-top: 10px; text-decoration: none; }
-    .error { color: #ef5350; font-size: 14px; text-align: center; margin-bottom: 10px; }
-    .hidden { display: none; }
+    .password-container {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .password-container input {
+      margin-bottom: 0;
+      padding-right: 70px;
+    }
+    .toggle-pass {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 4px 8px;
+      width: auto;
+      font-weight: 600;
+      margin: 0;
+    }
+    .toggle-pass:hover {
+      color: #f8fafc;
+      background: none;
+    }
+
+    button.btn-primary {
+      width: 100%;
+      padding: 11px;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 4px;
+      transition: background 0.2s, opacity 0.2s;
+    }
+    button.btn-primary:hover { background: #2563eb; }
+    button.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .toggle-link {
+      text-align: center;
+      display: block;
+      color: #60a5fa;
+      cursor: pointer;
+      font-size: 13px;
+      margin-top: 16px;
+      text-decoration: none;
+    }
+    .toggle-link:hover { text-decoration: underline; }
+
+    .error {
+      color: #f87171;
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+    .hidden { display: none !important; }
+
+    /* ===== MODAL FLOTANTE ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      background: #131823;
+      border: 1px solid #263248;
+      border-radius: 16px;
+      padding: 26px 24px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.22s ease;
+    }
+    .modal-overlay.show .modal-card {
+      transform: translateY(0) scale(1);
+    }
+    .modal-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #10b981;
+    }
+    .modal-title {
+      color: #f8fafc;
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .modal-text {
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+    .modal-phone {
+      color: #34d399;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.4px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-whatsapp:hover { background: #16a34a; color: #fff; }
+    .btn-modal-secondary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-modal-secondary:hover { background: #273549; }
+    .btn-modal-go {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-modal-go:hover { background: #2563eb; }
   </style>
 </head>
 <body>
@@ -29,29 +231,41 @@
     <h2 id="title">Iniciar Sesión</h2>
     <div id="error-msg" class="error"></div>
 
-    <form id="auth-form" novalidate> 
+    <form id="auth-form" novalidate>
       <input type="text" id="usuario" placeholder="Usuario" required>
-      
-      <!-- Contenedor para la contraseña y el botón de mostrar/ocultar -->
+
       <div class="password-container">
         <input type="password" id="password" placeholder="Contraseña" required>
         <button type="button" id="btn-toggle-pass" class="toggle-pass">Mostrar</button>
       </div>
-      
+
       <!-- Solo se muestra al registrarse -->
       <input type="email" id="email-recuperacion" placeholder="Correo real (para recuperar clave)" class="hidden">
-      
-      <button type="submit" id="btn-submit">Entrar</button>
+
+      <button type="submit" id="btn-submit" class="btn-primary">Entrar</button>
     </form>
 
     <a id="btn-toggle-mode" class="toggle-link">¿No tienes cuenta? Regístrate aquí</a>
   </div>
 
+  <!-- MODAL FLOTANTE (REGISTRO Y BIENVENIDA) -->
+  <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="modal-icon" class="modal-icon">✓</div>
+      <h3 id="modal-title" class="modal-title">Título</h3>
+      <p id="modal-text" class="modal-text"></p>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
   <script>
-    // ⚠️ URL DE TU API
     const API_URL = "https://api.tradingvenezuela.com/api";
+    const WHATSAPP_NUM = "584124895212"; // 04124895212 en formato internacional
+    const WHATSAPP_DISPLAY = "04124895212";
 
     let isRegisterMode = false;
+    let redirectTimer = null;
+
     const form = document.getElementById('auth-form');
     const title = document.getElementById('title');
     const btnSubmit = document.getElementById('btn-submit');
@@ -61,7 +275,76 @@
     const passwordInput = document.getElementById('password');
     const btnTogglePass = document.getElementById('btn-toggle-pass');
 
-    // Lógica para mostrar y ocultar la contraseña
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalIcon = document.getElementById('modal-icon');
+    const modalTitle = document.getElementById('modal-title');
+    const modalText = document.getElementById('modal-text');
+    const modalActions = document.getElementById('modal-actions');
+
+    function abrirModalRegistro(usuario) {
+      if (redirectTimer) clearTimeout(redirectTimer);
+      const mensajeWA = encodeURIComponent(
+        `Hola, me acabo de registrar en Trading Venezuela como "${usuario}" y deseo información sobre la suscripción.`
+      );
+      const waUrl = `https://wa.me/${WHATSAPP_NUM}?text=${mensajeWA}`;
+
+      modalIcon.textContent = '✓';
+      modalTitle.textContent = '¡Registro exitoso!';
+      modalText.innerHTML =
+        `Tu cuenta <strong>${usuario}</strong> ha sido creada correctamente.<br><br>` +
+        `Si deseas tener una suscripción, escríbenos al siguiente número:<br>` +
+        `<span class="modal-phone">${WHATSAPP_DISPLAY}</span>`;
+
+      modalActions.innerHTML = `
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+          💬 Contactar por WhatsApp
+        </a>
+        <button type="button" id="btn-modal-to-login" class="btn-modal-secondary">
+          Ir a Iniciar Sesión
+        </button>
+      `;
+
+      document.getElementById('btn-modal-to-login').addEventListener('click', () => {
+        cerrarModal();
+        if (isRegisterMode) btnToggle.click();
+      });
+
+      modalOverlay.classList.add('show');
+    }
+
+    function abrirModalBienvenida(usuario) {
+      if (redirectTimer) clearTimeout(redirectTimer);
+
+      modalIcon.textContent = '👋';
+      modalTitle.textContent = `¡Bienvenido, ${usuario}!`;
+      modalText.textContent = 'Sesión iniciada correctamente. Te estamos llevando a Trading Venezuela...';
+
+      modalActions.innerHTML = `
+        <button type="button" id="btn-modal-entrar-ahora" class="btn-modal-go">
+          Entrar ahora
+        </button>
+      `;
+
+      document.getElementById('btn-modal-entrar-ahora').addEventListener('click', () => {
+        window.location.href = "inicio.html";
+      });
+
+      modalOverlay.classList.add('show');
+
+      redirectTimer = setTimeout(() => {
+        window.location.href = "inicio.html";
+      }, 1800);
+    }
+
+    function cerrarModal() {
+      modalOverlay.classList.remove('show');
+      if (redirectTimer) {
+        clearTimeout(redirectTimer);
+        redirectTimer = null;
+      }
+    }
+
+    // Mostrar / ocultar contraseña
     btnTogglePass.addEventListener('click', () => {
       if (passwordInput.type === 'password') {
         passwordInput.type = 'text';
@@ -72,14 +355,15 @@
       }
     });
 
+    // Cambiar entre login y registro
     btnToggle.addEventListener('click', (e) => {
       e.preventDefault();
       isRegisterMode = !isRegisterMode;
       errorMsg.textContent = '';
       form.reset();
-      passwordInput.type = 'password'; // Asegurar que se oculte al cambiar de modo
+      passwordInput.type = 'password';
       btnTogglePass.textContent = 'Mostrar';
-      
+
       if (isRegisterMode) {
         title.textContent = "Crear Cuenta";
         btnSubmit.textContent = "Registrarse";
@@ -93,11 +377,12 @@
       }
     });
 
+    // Enviar formulario
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       errorMsg.textContent = '';
       btnSubmit.disabled = true;
-      
+
       const usuario = document.getElementById('usuario').value.trim();
       const password = passwordInput.value;
       const emailRec = inputEmailRecuperacion.value.trim();
@@ -109,19 +394,16 @@
           const respuesta = await fetch(`${API_URL}/registro`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                nombre_usuario: usuario, 
-                password: password,
-                correo_real: emailRec 
+            body: JSON.stringify({
+              nombre_usuario: usuario,
+              password: password,
+              correo_real: emailRec
             })
           });
           const data = await respuesta.json();
+          if (!respuesta.ok) throw new Error(data.error || "No se pudo completar el registro.");
 
-          if (!respuesta.ok) throw new Error(data.error);
-          
-          alert("¡Registro exitoso! Si deseas tener una suscripcion debe escribir al siguente numero 04124895212");
-          btnToggle.click(); // Cambiar a modo login
-          
+          abrirModalRegistro(usuario);
         } else {
           const respuesta = await fetch(`${API_URL}/login`, {
             method: 'POST',
@@ -129,17 +411,13 @@
             body: JSON.stringify({ nombre_usuario: usuario, password: password })
           });
           const data = await respuesta.json();
+          if (!respuesta.ok) throw new Error(data.error || "Usuario o contraseña incorrectos.");
 
-          if (!respuesta.ok) throw new Error(data.error);
-
-          // 👇 AQUÍ GUARDAMOS LA SESIÓN EN EL NAVEGADOR 👇
           localStorage.setItem('usuarioLogueado', data.usuario);
-          
-          alert(`Bienvenido ${data.usuario}`);
-          window.location.href = "inicio.html"; // Redirigir a tu gráfico
+          abrirModalBienvenida(data.usuario);
         }
       } catch (error) {
-        errorMsg.textContent = error.message; 
+        errorMsg.textContent = error.message;
       } finally {
         btnSubmit.disabled = false;
       }

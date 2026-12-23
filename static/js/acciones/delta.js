@@ -1,267 +1,367 @@
+
+
+
+
+
 // ============================================================================
-// DELTA FLOW BVC — Layout Espejo BID (Izq) | Precios Centro | ASK (Der)
+// DELTA FLOW BVC — Vista 2 Lados (ASK izquierda | BIS derecha)
 // ============================================================================
 
 const BVC_API_BASE = 'https://api.tradingvenezuela.com';
+const LIMITE_TOP = 7;
+
 let bvcInterval = null;
 let bvcSimboloActual = 'BNC';
+let bvcMostrarTodas = false;
+let bvcBloquesAsk = [];
+let bvcBloquesBis = [];
+let bvcUltimoPrecioRef = 0;
 
-console.log("🟢 [delta.js] archivo cargado");
+// 🔹 Diccionario con nombres CORTOS para que quepan en la fila
+const CASAS_BOLSA = {
+  "5": "AGRONET VALORES CASA DE BOLSA C.A.",
+  "6": "MERCANTIL MERINVEST, CASA DE BOLSA, C.A.",
+  "10": "CAJA CARACAS CASA DE BOLSA, C.A.",
+  "17": "FIVENCA CASA DE BOLSA, C.A.",
+  "20": "PER CAPITAL CASA DE BOLSA, C.A.",
+  "32": "MERCOSUR",
+  "33": "CASA 33",
+  "40": "SOLFIN CASA DE BOLSA, C.A.",
+  "49": "INTERBONO CASA DE BOLSA, C.A.",
+  "52": "CASA 52",
+  "58": "RATIO CASA DE BOLSA, C.A.",
+  "64": "RENDIVALORES CASA DE BOLSA. C.A.",
+  "71": "KOI INVEST CASA DE BOLSA, C.A.",
+  "72": "CASA 72",
+  "76": "GRUPO ITALCAPITAL CASA DE BOLSA, C.A.",
+  "77": "BNCI CASA DE BOLSA, C.A.",
+  "83": "INVERCAPITAL CASA DE BOLSA, S.A."
+};
 
-function fmtPrecioVE(v) {
-    if (!Number.isFinite(v) || v <= 0) return '0,00';
-    return new Intl.NumberFormat('es-VE', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 4
-    }).format(v);
+function normalizarSimboloBVC(sym) {
+  return String(sym || '').trim().toUpperCase().replace(/^\/+|\/+$/g, '');
 }
 
-function fmtMontoCortoVE(v) {
-    if (!Number.isFinite(v) || v === 0) return '0';
-    const abs = Math.abs(v);
-    if (abs >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(2).replace('.', ',')}B`;
-    if (abs >= 1_000_000) return `${(v / 1_000_000).toFixed(2).replace('.', ',')}M`;
-    if (abs >= 1_000) return `${(v / 1_000).toFixed(1).replace('.', ',')}k`;
-    return Math.round(v).toString();
+function fmtPrecioVE(v) {
+  if (!Number.isFinite(v) || v <= 0) return '0,00';
+  return new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(v);
 }
 
 function fmtQtyVE(v) {
-    return new Intl.NumberFormat('es-VE', { maximumFractionDigits: 0 }).format(Math.round(v || 0));
+  return new Intl.NumberFormat('es-VE', { maximumFractionDigits: 0 }).format(Math.round(v || 0));
 }
 
-function actualizarDominanciaBVC(montoBid, montoAsk, qtyBid, qtyAsk) {
-    const total = montoBid + montoAsk;
-    const pctBid = total > 0 ? (montoBid / total) * 100 : 50;
-    const pctAsk = total > 0 ? (montoAsk / total) * 100 : 50;
-
-    const barBid = document.getElementById('bvc-dom-bid-bar');
-    const barAsk = document.getElementById('bvc-dom-ask-bar');
-    const txtBid = document.getElementById('bvc-dom-bid-txt');
-    const txtAsk = document.getElementById('bvc-dom-ask-txt');
-    const txtDelta = document.getElementById('bvc-delta-neto-txt');
-    const txtSent = document.getElementById('bvc-sentimiento-txt');
-
-    if (barBid) barBid.style.width = `${pctBid.toFixed(2)}%`;
-    if (barAsk) barAsk.style.width = `${pctAsk.toFixed(2)}%`;
-    if (txtBid) txtBid.textContent = `BID ${pctBid.toFixed(1)}% (${fmtMontoCortoVE(montoBid)})`;
-    if (txtAsk) txtAsk.textContent = `ASK ${pctAsk.toFixed(1)}% (${fmtMontoCortoVE(montoAsk)})`;
-
-    const deltaQty = qtyBid - qtyAsk;
-    if (txtDelta) {
-        const signo = deltaQty > 0 ? '+' : '';
-        txtDelta.textContent = `DELTA TÍTULOS: ${signo}${fmtQtyVE(deltaQty)}`;
-        txtDelta.style.color = deltaQty > 0 ? '#00ff88' : (deltaQty < 0 ? '#ff6b6b' : '#ffaa00');
-    }
-
-    if (txtSent) {
-        if (pctBid >= 58) {
-            txtSent.textContent = 'DOMINIO COMPRADOR (BID)';
-            txtSent.style.color = '#00ff88';
-        } else if (pctAsk >= 58) {
-            txtSent.textContent = 'DOMINIO VENDEDOR (ASK)';
-            txtSent.style.color = '#ff6b6b';
-        } else {
-            txtSent.textContent = 'MERCADO EQUILIBRADO';
-            txtSent.style.color = '#ffaa00';
-        }
-    }
+function fmtMontoBs(v) {
+  if (!Number.isFinite(v) || v <= 0) return 'Bs 0,00';
+  if (v >= 1_000_000) {
+    return `Bs ${(v / 1_000_000).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}M`;
+  }
+  return `Bs ${new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)}`;
 }
 
-function renderEstadoBVC(msg) {
-    console.warn(`⚠️ [delta.js] renderEstadoBVC: ${msg}`);
-    const lista = document.getElementById('bvc-bid-ask-lista');
-    if (lista) {
-        lista.innerHTML = `<div style="color:#94a3b8;text-align:center;padding:24px;font-size:12px;">${msg}</div>`;
-    }
-    actualizarDominanciaBVC(0, 0, 0, 0);
+// 🔹 Limpia nombres largos y resume:
+// - Si el campo trae más de 2 corredores (separados por /) -> "Varias entidades"
+// - Si trae 1 o 2, traduce y recorta el sufijo "CASA DE BOLSA..."
+function limpiarNombreCorredor(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return '-';
+  // Si viene con código numérico exacto en el diccionario
+  if (CASAS_BOLSA[s]) return CASAS_BOLSA[s];
+  // Quitar sufijos largos comunes
+  s = s.replace(/\s+CASA DE BOLSA.*$/i, '')
+       .replace(/\s*,?\s*S\.?A\.?.*$/i, '')
+       .replace(/\s*,?\s*C\.?A\.?.*$/i, '')
+       .trim();
+  // Buscar coincidencia parcial en el diccionario
+  for (const [k, v] of Object.entries(CASAS_BOLSA)) {
+    if (s.toUpperCase().includes(k)) return v;
+  }
+  return s;
 }
 
-async function cargarDeltaBVC(simbolo) {
-    console.log(`⚡ [delta.js] cargarDeltaBVC("${simbolo}") — bvcSimboloActual antes = "${bvcSimboloActual}"`);
-    if (simbolo) bvcSimboloActual = String(simbolo).trim().toUpperCase();
-    console.log(`⚡ [delta.js] cargarDeltaBVC — bvcSimboloActual después = "${bvcSimboloActual}"`);
+function resumirCorredores(str) {
+  if (!str) return '-';
+  // A veces el backend ya mandó los códigos con "/" (ej. "32/40"), otras veces nombres completos
+  const partes = String(str)
+    .split('/')
+    .map(c => c.trim())
+    .filter(Boolean);
 
-    const titulo = document.getElementById('titulo-delta-bvc');
-    console.log(`⚡ [delta.js] #titulo-delta-bvc existe? ${!!titulo}`);
-    if (titulo) titulo.textContent = `⚡ DELTA FLOW BVC · ${bvcSimboloActual} · BID / ASK`;
+  if (partes.length === 0) return '-';
+  if (partes.length > 2) return 'Varias entidades';
 
-    try {
-        const [rDelta, rSim] = await Promise.allSettled([
-            fetch(`${BVC_API_BASE}/api/delta-3d/${encodeURIComponent(bvcSimboloActual)}?_=${Date.now()}`).then(r => {
-                console.log(`⚡ [delta.js] delta-3d HTTP ${r.status} para ${bvcSimboloActual}`);
-                return r.ok ? r.json() : null;
-            }),
-            fetch(`${BVC_API_BASE}/api/simbolo/${encodeURIComponent(bvcSimboloActual)}?_=${Date.now()}`).then(r => {
-                console.log(`⚡ [delta.js] simbolo HTTP ${r.status} para ${bvcSimboloActual}`);
-                return r.ok ? r.json() : null;
-            })
-        ]);
-
-        const dataDelta = rDelta.status === 'fulfilled' ? rDelta.value : null;
-        const dataSim = rSim.status === 'fulfilled' ? rSim.value : null;
-
-        console.log(`⚡ [delta.js] dataDelta =`, dataDelta);
-        console.log(`⚡ [delta.js] dataSim =`, dataSim);
-
-        const ops = Array.isArray(dataDelta?.operaciones) ? dataDelta.operaciones : [];
-        console.log(`⚡ [delta.js] operaciones recibidas: ${ops.length}`);
-
-        if (ops.length === 0) {
-            renderEstadoBVC(`Sin operaciones 3D para ${bvcSimboloActual}`);
-            return;
-        }
-
-        const precioUlt = Number(dataSim?.precios_ohlc?.precio_ult) || Number(ops[0].precio) || 0;
-        const elPrecio = document.getElementById('precio-actual-bvc');
-        if (elPrecio && precioUlt > 0) elPrecio.textContent = `Bs ${fmtPrecioVE(precioUlt)}`;
-
-        const cron = [...ops].sort((a, b) => {
-            const ka = `${a.fecha || ''} ${a.hora || ''} ${String(a.numero_operacion || '').padStart(14, '0')}`;
-            const kb = `${b.fecha || ''} ${b.hora || ''} ${String(b.numero_operacion || '').padStart(14, '0')}`;
-            return ka.localeCompare(kb);
-        });
-
-        let ref = precioUlt > 0 ? precioUlt : Number(cron[0].precio) || 0;
-        const bids = [];
-        const asks = [];
-
-        let montoBidTotal = 0;
-        let montoAskTotal = 0;
-        let qtyBidTotal = 0;
-        let qtyAskTotal = 0;
-
-        for (const op of cron) {
-            const precio = Number(op.precio) || 0;
-            const qty = Number(op.titulos_negociados) || 0;
-            const monto = Number(op.monto_bs) || (precio * qty);
-            if (precio <= 0 || qty <= 0) continue;
-
-            const fila = {
-                precio,
-                qty,
-                monto,
-                hora: String(op.hora || '--:--:--').slice(0, 8),
-                fecha: String(op.fecha || ''),
-                numOp: String(op.numero_operacion || '')
-            };
-
-            if (precio < ref) {
-                bids.push(fila);
-                montoBidTotal += monto;
-                qtyBidTotal += qty;
-            } else if (precio > ref) {
-                asks.push(fila);
-                montoAskTotal += monto;
-                qtyAskTotal += qty;
-            } else {
-                if (montoBidTotal <= montoAskTotal) {
-                    bids.push(fila);
-                    montoBidTotal += monto;
-                    qtyBidTotal += qty;
-                } else {
-                    asks.push(fila);
-                    montoAskTotal += monto;
-                    qtyAskTotal += qty;
-                }
-            }
-
-            if (Math.abs(precio - ref) / Math.max(ref, 1) <= 0.15) {
-                ref = precio;
-            }
-        }
-
-        bids.sort((a, b) => b.monto - a.monto);
-        asks.sort((a, b) => b.monto - a.monto);
-
-        console.log(`⚡ [delta.js] bids=${bids.length} asks=${asks.length}`);
-
-        const maxFilas = Math.max(bids.length, asks.length);
-        const maxMontoBid = Math.max(...bids.map(x => x.monto), 1);
-        const maxMontoAsk = Math.max(...asks.map(x => x.monto), 1);
-
-        actualizarDominanciaBVC(montoBidTotal, montoAskTotal, qtyBidTotal, qtyAskTotal);
-
-        const lista = document.getElementById('bvc-bid-ask-lista');
-        console.log(`⚡ [delta.js] #bvc-bid-ask-lista existe? ${!!lista}`);
-        if (!lista) {
-            console.error("❌ [delta.js] No existe #bvc-bid-ask-lista en el DOM");
-            return;
-        }
-        lista.innerHTML = '';
-
-        for (let i = 0; i < maxFilas; i++) {
-            const b = bids[i] || null;
-            const a = asks[i] || null;
-
-            const pctBid = b ? Math.min(100, (b.monto / maxMontoBid) * 100) : 0;
-            const pctAsk = a ? Math.min(100, (a.monto / maxMontoAsk) * 100) : 0;
-
-            const row = document.createElement('div');
-            row.style.cssText = `
-                display: grid;
-                grid-template-columns: 1fr 180px 1fr;
-                gap: 10px;
-                align-items: center;
-                padding: 6px 8px;
-                border-radius: 6px;
-                background: rgba(15, 23, 42, 0.85);
-                border: 1px solid rgba(255,255,255,0.05);
-                font-size: 11px;
-            `;
-
-            const colBid = b ? `
-                <div style="display: grid; grid-template-columns: 68px 66px 76px 1fr; gap: 6px; align-items: center;">
-                    <span style="color:#94a3b8;">${b.hora}</span>
-                    <span style="color:#e2e8f0;text-align:right;">${fmtQtyVE(b.qty)}</span>
-                    <span style="color:#eab308;text-align:right;font-weight:bold;">${fmtMontoCortoVE(b.monto)}</span>
-                    <div style="height:10px;background:rgba(0,255,136,0.12);border-radius:4px;overflow:hidden;display:flex;justify-content:flex-end;">
-                        <div style="width:${pctBid.toFixed(1)}%;height:100%;background:#00ff88;"></div>
-                    </div>
-                </div>
-            ` : `<div style="color:#334155;text-align:center;">—</div>`;
-
-            const colCentro = `
-                <div style="display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-weight: bold; border-left: 1px solid rgba(255,255,255,0.14); border-right: 1px solid rgba(255,255,255,0.14); padding: 2px 0;">
-                    <span style="color:${b ? '#00ff88' : '#475569'};">${b ? fmtPrecioVE(b.precio) : '—'}</span>
-                    <span style="color:${a ? '#ff6b6b' : '#475569'};">${a ? fmtPrecioVE(a.precio) : '—'}</span>
-                </div>
-            `;
-
-            const colAsk = a ? `
-                <div style="display: grid; grid-template-columns: 1fr 76px 66px 68px; gap: 6px; align-items: center;">
-                    <div style="height:10px;background:rgba(255,107,107,0.12);border-radius:4px;overflow:hidden;">
-                        <div style="width:${pctAsk.toFixed(1)}%;height:100%;background:#ff6b6b;"></div>
-                    </div>
-                    <span style="color:#eab308;font-weight:bold;">${fmtMontoCortoVE(a.monto)}</span>
-                    <span style="color:#e2e8f0;">${fmtQtyVE(a.qty)}</span>
-                    <span style="color:#94a3b8;text-align:right;">${a.hora}</span>
-                </div>
-            ` : `<div style="color:#334155;text-align:center;">—</div>`;
-
-            row.innerHTML = colBid + colCentro + colAsk;
-            lista.appendChild(row);
-        }
-        console.log(`✅ [delta.js] Render completo para ${bvcSimboloActual} (${maxFilas} filas)`);
-    } catch (err) {
-        console.error('❌ [delta.js] Error en cargarDeltaBVC:', err);
-        renderEstadoBVC(`Error cargando ${bvcSimboloActual}`);
-    }
+  return partes.map(limpiarNombreCorredor).join(' / ');
 }
 
-window.cargarDeltaBVC = cargarDeltaBVC;
-console.log("🟢 [delta.js] window.cargarDeltaBVC exportada:", typeof window.cargarDeltaBVC);
+function renderListaBloques(containerId, bloques, tipo) {
+  const cont = document.getElementById(containerId);
+  if (!cont) return;
+
+  cont.innerHTML = '';
+  cont.style.width = '100%';
+  cont.style.boxSizing = 'border-box';
+  cont.style.overflow = 'hidden';
+
+  if (!bloques.length) {
+    cont.innerHTML = `<div style="color:#475569;text-align:center;padding:14px;font-size:11px;">Sin bloques</div>`;
+    return;
+  }
+
+  const esAsk = tipo === 'ask';
+  const maxVol = Math.max(...bloques.map(b => b.volumen), 1);
+
+  for (const b of bloques) {
+    const pct = Math.max(4, Math.min(100, (b.volumen / maxVol) * 100));
+    const montoTotal = b.precio * b.volumen;
+
+    const row = document.createElement('div');
+    row.style.cssText = `
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 5px;
+      overflow: hidden;
+      background: rgba(17, 24, 39, 0.55);
+      padding: 6px 8px;
+    `;
+
+    const bar = document.createElement('div');
+    bar.style.cssText = `
+      position: absolute;
+      top: 0; bottom: 0;
+      ${esAsk ? 'left: 0;' : 'right: 0;'}
+      width: ${pct.toFixed(1)}%;
+      background: ${esAsk ? 'rgba(198, 40, 40, 0.30)' : 'rgba(0, 176, 107, 0.30)'};
+      border-${esAsk ? 'left' : 'right'}: 2px solid ${esAsk ? '#ff5252' : '#00e676'};
+      pointer-events: none;
+    `;
+
+    const content = document.createElement('div');
+    content.style.cssText = `
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    `;
+
+    const compTxt = resumirCorredores(b.corredor_comprador);
+    const vendTxt = resumirCorredores(b.corredor_vendedor);
+    const textoEntidades = `C: ${compTxt} | V: ${vendTxt}`;
+
+    // Columna izquierda (precio + volumen/monto)
+    const leftDiv = document.createElement('div');
+    leftDiv.style.cssText = `
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      white-space: nowrap;
+      font-size: 11px;
+    `;
+    leftDiv.innerHTML = `
+      <span style="color:#ffd700;font-weight:bold;">Bs ${fmtPrecioVE(b.precio)}</span>
+      <span style="color:${esAsk ? '#ff5252' : '#00e676'};font-size:10px;font-weight:bold;">
+        Vol: ${fmtQtyVE(b.volumen)} · ${fmtMontoBs(montoTotal)}
+      </span>
+    `;
+
+    // Columna derecha (entidades + hora) — con min-width:0 para que flexbox la encoja
+    const rightDiv = document.createElement('div');
+    rightDiv.style.cssText = `
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      align-items: ${esAsk ? 'flex-end' : 'flex-start'};
+      text-align: ${esAsk ? 'right' : 'left'};
+      overflow: hidden;
+    `;
+
+    const entidadesSpan = document.createElement('span');
+    entidadesSpan.style.cssText = `
+      display: block;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #94a3b8;
+      font-size: 10px;
+    `;
+    entidadesSpan.textContent = textoEntidades;
+    entidadesSpan.title = `C: ${b.corredor_comprador} | V: ${b.corredor_vendedor}`;
+
+    const horaSpan = document.createElement('span');
+    horaSpan.style.cssText = `
+      display: block;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #64748b;
+      font-size: 10px;
+    `;
+    horaSpan.textContent = b.hora_inicio || '--:--:--';
+
+    rightDiv.appendChild(entidadesSpan);
+    rightDiv.appendChild(horaSpan);
+
+    content.appendChild(leftDiv);
+    content.appendChild(rightDiv);
+
+    row.appendChild(bar);
+    row.appendChild(content);
+    cont.appendChild(row);
+  }
+}
+
+function renderizarTodo() {
+  const askVisibles = bvcMostrarTodas ? bvcBloquesAsk : bvcBloquesAsk.slice(0, LIMITE_TOP);
+  const bisVisibles = bvcMostrarTodas ? bvcBloquesBis : bvcBloquesBis.slice(0, LIMITE_TOP);
+
+  renderListaBloques('bvc-lista-ask', askVisibles, 'ask');
+  renderListaBloques('bvc-lista-bis', bisVisibles, 'bis');
+
+  const btn = document.getElementById('btn-toggle-bvc-limite');
+  if (btn) {
+    const hayMas = bvcBloquesAsk.length > LIMITE_TOP || bvcBloquesBis.length > LIMITE_TOP;
+    btn.style.display = hayMas ? 'inline-block' : 'none';
+    btn.textContent = bvcMostrarTodas ? `Ver top ${LIMITE_TOP} / lado` : 'Ver todas';
+  }
+
+  actualizarDominancia(bvcBloquesBis, bvcBloquesAsk);
+}
+
+function actualizarDominancia(bloquesBis, bloquesAsk) {
+  const volBis = bloquesBis.reduce((s, b) => s + b.volumen, 0);
+  const volAsk = bloquesAsk.reduce((s, b) => s + b.volumen, 0);
+  const total = volBis + volAsk;
+
+  const pctBis = total > 0 ? (volBis / total) * 100 : 50;
+  const pctAsk = total > 0 ? (volAsk / total) * 100 : 50;
+
+  const bar = document.getElementById('bvc-dom-bar');
+  const pctTxt = document.getElementById('bvc-dom-pct-txt');
+
+  if (bar) bar.style.width = `${pctBis.toFixed(2)}%`;
+  if (pctTxt) pctTxt.textContent = `${pctBis.toFixed(1)}% / ${pctAsk.toFixed(1)}%`;
+}
+
+function actualizarHeader(simbolo, ops, ultimoBloque) {
+  const header = document.getElementById('titulo-delta-bvc');
+  if (header) {
+    header.textContent = `⚡ DELTA FLOW BVC · ${simbolo}` + (ops.length ? `  |  ${ops.length} bloques` : '');
+  }
+  const elRef = document.getElementById('bvc-ref-precio');
+  const elHora = document.getElementById('bvc-hora-ref');
+  const elFecha = document.getElementById('bvc-fecha-ref');
+
+  if (ultimoBloque) {
+    if (elRef) elRef.textContent = `Bs ${fmtPrecioVE(ultimoBloque.precio)}`;
+    if (elHora) elHora.textContent = ultimoBloque.hora_inicio || '';
+    if (elFecha) elFecha.textContent = `📅 ${ultimoBloque.fecha || '----/--/--'}`;
+  }
+}
+
+async function cargarDeltaCuadrantesBVC(simbolo) {
+  const sym = normalizarSimboloBVC(simbolo) || bvcSimboloActual;
+  bvcSimboloActual = sym;
+
+  try {
+    const r = await fetch(`${BVC_API_BASE}/api/delta-3d/${encodeURIComponent(sym)}?_=${Date.now()}`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+
+    const opsRaw = Array.isArray(data.operaciones) ? data.operaciones : [];
+
+    const bloques = opsRaw
+      .map(op => ({
+        precio: Number(op.precio) || 0,
+        volumen: Number(op.volumen) || 0,
+        corredor_comprador: String(op.corredor_comprador || '').trim(),
+        corredor_vendedor: String(op.corredor_vendedor || '').trim(),
+        tendencia: String(op.tendencia || '').trim().toLowerCase(),
+        hora_inicio: String(op.hora_inicio || '--:--:--').trim(),
+        hora_fin: String(op.hora_fin || '--:--:--').trim(),
+        fecha: String(op.fecha || '').trim(),
+        rank_dia: Number(op.rank_dia) || 0,
+        operaciones: String(op.operaciones || '').trim(),
+        plazo: String(op.plazo || '').trim()
+      }))
+      .filter(b => b.precio > 0 && b.volumen > 0);
+
+    if (bloques.length === 0) {
+      bvcBloquesAsk = [];
+      bvcBloquesBis = [];
+      actualizarHeader(sym, [], null);
+      renderizarTodo();
+      return;
+    }
+
+    const ultimo = bloques[bloques.length - 1];
+    actualizarHeader(sym, opsRaw, ultimo);
+
+    bvcBloquesAsk = bloques
+      .filter(b => b.tendencia === 'ask' || b.tendencia === 'open')
+      .sort((a, b) => b.volumen - a.volumen);
+
+    bvcBloquesBis = bloques
+      .filter(b => b.tendencia === 'bis')
+      .sort((a, b) => b.volumen - a.volumen);
+
+    bvcUltimoPrecioRef = ultimo.precio;
+    renderizarTodo();
+
+  } catch (err) {
+    console.error('❌ [Delta BVC]:', err);
+    bvcBloquesAsk = [];
+    bvcBloquesBis = [];
+    renderizarTodo();
+  }
+}
+
+function detectarSimboloInicialBVC() {
+  const activo = document.querySelector('.asset-btn.active') || document.querySelector('.asset-btn');
+  const dataSym = activo ? (activo.dataset.symbol || activo.getAttribute('data-symbol')) : '';
+  const selectSym = document.querySelector('#selector-simbolo, [name="simbolo"]')?.value || '';
+  const hashSym = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
+  return normalizarSimboloBVC(dataSym || selectSym || hashSym || 'BNC');
+}
+
+window.cargarDeltaCuadrantesBVC = cargarDeltaCuadrantesBVC;
+window.cargarDeltaBVC = cargarDeltaCuadrantesBVC;
+window.actualizarDeltaFlowBVC = cargarDeltaCuadrantesBVC;
+window.setSimboloDeltaBVC = (sym) => cargarDeltaCuadrantesBVC(sym);
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("🟢 [delta.js] DOMContentLoaded — buscando botón activo");
-    const activo = document.querySelector('.asset-btn.active') || document.querySelector('.asset-btn');
-    const sym = activo ? (activo.dataset.symbol || activo.getAttribute('data-symbol')) : 'BNC';
-    console.log(`🟢 [delta.js] botón activo inicial: ${!!activo}, symbol = "${sym}"`);
-    cargarDeltaBVC(sym || 'BNC');
+  const btnToggle = document.getElementById('btn-toggle-bvc-limite');
+  if (btnToggle) {
+    btnToggle.addEventListener('click', () => {
+      bvcMostrarTodas = !bvcMostrarTodas;
+      renderizarTodo();
+    });
+  }
 
-    if (bvcInterval) clearInterval(bvcInterval);
-    bvcInterval = setInterval(() => {
-        console.log(`⏱️ [delta.js] tick intervalo — refrescando "${bvcSimboloActual}"`);
-        cargarDeltaBVC(bvcSimboloActual);
-    }, 15000);
-    console.log("🟢 [delta.js] intervalo de 15s configurado");
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.asset-btn[data-symbol]');
+    if (!btn) return;
+    const sym = normalizarSimboloBVC(btn.dataset.symbol || btn.getAttribute('data-symbol'));
+    if (sym) cargarDeltaCuadrantesBVC(sym);
+  });
+
+  window.addEventListener('hashchange', () => {
+    const sym = normalizarSimboloBVC((window.location.hash || '').replace(/^#/, ''));
+    if (sym) cargarDeltaCuadrantesBVC(sym);
+  });
+
+  const inicial = detectarSimboloInicialBVC() || 'BNC';
+  cargarDeltaCuadrantesBVC(inicial);
+
+  if (bvcInterval) clearInterval(bvcInterval);
+  bvcInterval = setInterval(() => cargarDeltaCuadrantesBVC(bvcSimboloActual), 15000);
 });

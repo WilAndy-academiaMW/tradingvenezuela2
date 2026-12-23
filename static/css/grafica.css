@@ -1,57 +1,427 @@
-/* El contenedor general del panel */
-.panel.chart-container {
-    display: flex;
-    flex-direction: column;
-    background-color: #161a22 !important; /* Gris oscuro de fondo */
-    padding: 15px !important;
-    height: 100%;
+/* ==========================================================================
+   TRADING VENEZUELA — GRAFICA BUNDLE CSS (UNIFICADO + RESPONSIVE)
+   ========================================================================== */
+
+*, *::before, *::after {
     box-sizing: border-box;
 }
 
-/* EL ÁREA REAL DEL GRÁFICO (El div #chart) */
-.chart-area#chart {
-    flex-grow: 1;
-    width: 100% !important;
-    height: 600px !important; /* Mantenemos tus 600px fijos pero en CSS normal */
-    background-color: #0b0e11 !important; /* Negro profundo para las velas */
-    border: 1px solid #2b3139 !important; /* Borde sutil */
-    border-radius: 8px;
-    overflow: hidden; /* Evita que las barras del gráfico se salgan de la caja */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background-color: #0b0e11;
+    color: #e5e7eb;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    overflow-x: clip;
+}
+
+/* ==========================================================================
+   NAVBAR UNIFICADO (STICKY + HAMBURGUESA MÓVIL)
+   ========================================================================== */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 250;
+    width: 100%;
+    background: #0a0c12;
+    border-bottom: 1px solid #161d2b;
+}
+
+.navbar .navbar-container {
+    max-width: 1400px;
+    height: 60px;
+    margin: 0 auto;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
     position: relative;
 }
-/* toggle donde aparece el volumen,delta,mapa de ordenes*/
 
-    @keyframes pulse {
-        0% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.5; transform: scale(0.8); }
-        100% { opacity: 1; transform: scale(1); }
-    }
-    #termometroLiquidezContainer {
-        display: none; background: #0a0a1a; border-radius: 10px; margin: 10px; padding: 5px; max-height: 700px; overflow: hidden;
-    }
-    #termometroLiquidezContainer > div > div { scrollbar-width: thin; scrollbar-color: #00ff88 #1a1a2e; }
-    #termometroLiquidezContainer > div > div::-webkit-scrollbar { width: 4px; }
-    #termometroLiquidezContainer > div > div::-webkit-scrollbar-track { background: #1a1a2e; }
-    #termometroLiquidezContainer > div > div::-webkit-scrollbar-thumb { background: #00ff88; border-radius: 2px; }
-
-
-
-
-    .tf-btn {
-    padding: 8px 15px;
-    border: 1px solid #444;
-    background-color: #333; /* Color base oscuro */
-    color: white;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+.navbar .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 16px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
-/* Este es el estilo para el botón activo */
+.navbar .logo-img {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    object-fit: cover;
+    display: block;
+}
+
+.navbar .logo-text {
+    color: #f8fafc;
+    white-space: nowrap;
+}
+
+.navbar .nav-menu {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    flex: 1;
+    min-width: 0;
+}
+
+.navbar .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.navbar .nav-links a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.navbar .nav-links a:hover,
+.navbar .nav-links a.active {
+    color: #f8fafc;
+    background: rgba(59, 130, 246, 0.16);
+}
+
+.navbar .auth-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.navbar .btn-auth {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.navbar .btn-auth:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.navbar .btn-login {
+    background: #3b82f6;
+    color: #ffffff;
+}
+
+.navbar .btn-register {
+    background: transparent;
+    color: #e2e8f0;
+    border: 1px solid #2b3850;
+}
+
+.navbar .nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background: #111827;
+    color: #f8fafc;
+    border: 1px solid #2b3850;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   HEADER DE HERRAMIENTAS (THE PRINCE)
+   ========================================================================== */
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+    background: #111620;
+    border-bottom: 1px solid #1f2937;
+    position: relative;
+    z-index: 120;
+}
+
+.brand-title {
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.toolbar-dropdowns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.toolbar-dropdowns::-webkit-scrollbar {
+    display: none;
+}
+
+.tf-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.tf-btn {
+    padding: 7px 12px;
+    border: 1px solid #374151;
+    background-color: #1f2937;
+    color: #f8fafc;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
 .tf-btn.active {
-    background-color: #FF0000 !important; /* Rojo intenso */
-    color: white !important;
-    border: 1px solid #FF0000;
-    font-weight: bold;
-    /* Un pequeño brillo o sombra para que resalte más */
-    box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    background-color: #ef4444;
+    color: #ffffff;
+    border-color: #ef4444;
+    font-weight: 700;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+}
+
+/* ==========================================================================
+   DASHBOARD, WATCHLIST Y GRÁFICA
+   ========================================================================== */
+.dashboard {
+    display: flex;
+    flex-direction: row;
+    height: calc(100vh - 106px);
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+}
+
+.watchlist {
+    position: relative;
+    width: 240px;
+    min-width: 190px;
+    max-width: 420px;
+    max-height: 800px;
+    background-color: #12161f;
+    border-right: 1px solid #1f2937;
+    flex-shrink: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    z-index: 90;
+}
+
+.watchlist::-webkit-scrollbar {
+    display: none;
+}
+
+.panel.chart-container,
+.dashboard > .chart-container {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #161a22;
+    padding: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.chart-area#chart,
+.chart-container #chart {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    background-color: #0b0e11;
+    border: 1px solid #2b3139;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Toggle inferior (volumen, delta, mapa de órdenes) */
+@keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+#termometroLiquidezContainer {
+    display: none;
+    background: #0a0a1a;
+    border-radius: 10px;
+    margin: 10px;
+    padding: 5px;
+    max-height: 700px;
+    overflow: hidden;
+}
+
+#termometroLiquidezContainer > div > div {
+    scrollbar-width: thin;
+    scrollbar-color: #00ff88 #1a1a2e;
+}
+
+/* Botón flotante para abrir/cerrar acciones en móvil */
+.btn-watchlist-toggle {
+    display: none;
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 260;
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #60a5fa;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   RESPONSIVE (TABLET Y MÓVIL)
+   ========================================================================== */
+@media (max-width: 900px) {
+    .navbar .nav-toggle {
+        display: inline-flex;
+    }
+
+    .navbar .nav-menu {
+        display: none;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        background: #0a0c12;
+        border-bottom: 1px solid #1f2937;
+        padding: 12px 16px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        z-index: 300;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .navbar .nav-menu.open {
+        display: flex;
+    }
+
+    .navbar .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+    }
+
+    .navbar .auth-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .navbar .auth-actions .btn-auth.single-mode {
+        grid-column: 1 / -1;
+    }
+
+    .navbar .auth-actions .btn-auth {
+        width: 100%;
+    }
+
+    .app-header {
+        padding: 8px 12px;
+        gap: 8px;
+    }
+
+    .brand-title {
+        font-size: 12px;
+    }
+
+    .dashboard {
+        flex-direction: column;
+        height: auto;
+        min-height: calc(100vh - 106px);
+        overflow: visible;
+    }
+
+    .watchlist {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        bottom: 0;
+        width: min(280px, 82vw);
+        max-width: none;
+        max-height: none;
+        transform: translateX(-100%);
+        transition: transform 0.24s ease;
+        box-shadow: 12px 0 32px rgba(0, 0, 0, 0.7);
+        z-index: 240;
+    }
+
+    .watchlist.open {
+        transform: translateX(0);
+    }
+
+    .panel.chart-container,
+    .dashboard > .chart-container {
+        height: auto;
+        padding: 8px;
+        overflow: visible;
+    }
+
+    .chart-area#chart,
+    .chart-container #chart {
+        height: 460px;
+        min-height: 360px;
+    }
+
+    .btn-watchlist-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 520px) {
+    .navbar .logo-text {
+        font-size: 14px;
+    }
+
+    .chart-area#chart,
+    .chart-container #chart {
+        height: 390px;
+        min-height: 320px;
+    }
 }
