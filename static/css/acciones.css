@@ -311,3 +311,68 @@ body {
     background: #ff6b35;
     cursor: pointer;
 }
+
+
+/**/
+.bvc-mirror-meta {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+}
+
+.bvc-mirror-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+}
+
+.bvc-mirror-row {
+    display: grid;
+    grid-template-columns: 1fr 2px 1fr;
+    align-items: center;
+    min-height: 24px;
+}
+
+.bvc-divider {
+    height: 100%;
+    background: rgba(148, 163, 184, 0.35);
+}
+
+.bvc-side-buy,
+.bvc-side-sell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bvc-side-buy {
+    justify-content: flex-end;
+    padding-right: 8px;
+}
+
+.bvc-side-sell {
+    justify-content: flex-start;
+    padding-left: 8px;
+}
+
+.bvc-vol-buy { color: #22c55e; min-width: 66px; text-align: right; }
+.bvc-vol-sell { color: #f87171; min-width: 66px; text-align: left; }
+.bvc-hora { color: #64748b; font-size: 11px; min-width: 56px; text-align: center; }
+.bvc-precio-mid { color: #e2e8f0; font-weight: 700; min-width: 62px; text-align: center; }
+
+.bvc-track-buy,
+.bvc-track-sell {
+    width: 140px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+}
+
+.bvc-track-buy { justify-content: flex-end; }
+.bvc-track-sell { justify-content: flex-start; }
+
+.bvc-bar-buy { height: 100%; background: rgba(22, 163, 74, 0.55); }
+.bvc-bar-sell { height: 100%; background: rgba(185, 28, 28, 0.58); }

@@ -1,5 +1,5 @@
 // ============================================================================
-// app.js - Orquestador principal para la app de BVC
+// app.js - Orquestador principal para la app de BVC (con delegación de eventos)
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -16,6 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let simboloActivo = "ABC.A";
     let tickerCache = new Map();
 
+    console.log("🟢 [app.js] orquestador iniciado");
+
     function buildLogoCandidates(symbol) {
         if (LOGO_OVERRIDES[symbol]) {
             return [`${BVC_LOGO_BASE_URL}/${LOGO_OVERRIDES[symbol]}`];
@@ -27,46 +29,44 @@ document.addEventListener("DOMContentLoaded", () => {
         ];
     }
 
-    
+    function aplicarLogosBotones() {
+        document.querySelectorAll(".asset-btn").forEach(btn => {
+            const symbol = (btn.dataset.symbol || "").trim();
+            const exactLogo = (btn.dataset.logo || "").trim();
+            if (!symbol && !exactLogo) return;
 
-function aplicarLogosBotones() {
-    document.querySelectorAll(".asset-btn").forEach(btn => {
-        const symbol = (btn.dataset.symbol || "").trim();
-        const exactLogo = (btn.dataset.logo || "").trim();
-        if (!symbol && !exactLogo) return;
-
-        let img = btn.querySelector("img");
-        if (!img) {
-            img = document.createElement("img");
-            btn.prepend(img);
-        }
-
-        const candidates = exactLogo
-            ? [`${BVC_LOGO_BASE_URL}/${exactLogo}`]
-            : [
-                `${BVC_LOGO_BASE_URL}/${symbol}.png`,
-                `${BVC_LOGO_BASE_URL}/${symbol}.jpg`,
-                `${BVC_LOGO_BASE_URL}/${symbol}.svg`,
-            ];
-
-        let idx = 0;
-        img.referrerPolicy = "no-referrer";
-        img.loading = "lazy";
-        img.alt = symbol || exactLogo;
-        img.style.display = "";
-
-        const tryNext = () => {
-            if (idx >= candidates.length) {
-                img.style.display = "none";
-                return;
+            let img = btn.querySelector("img");
+            if (!img) {
+                img = document.createElement("img");
+                btn.prepend(img);
             }
-            img.src = candidates[idx++];
-        };
 
-        img.onerror = tryNext;
-        tryNext();
-    });
-}
+            const candidates = exactLogo
+                ? [`${BVC_LOGO_BASE_URL}/${exactLogo}`]
+                : [
+                    `${BVC_LOGO_BASE_URL}/${symbol}.png`,
+                    `${BVC_LOGO_BASE_URL}/${symbol}.jpg`,
+                    `${BVC_LOGO_BASE_URL}/${symbol}.svg`,
+                ];
+
+            let idx = 0;
+            img.referrerPolicy = "no-referrer";
+            img.loading = "lazy";
+            img.alt = symbol || exactLogo;
+            img.style.display = "";
+
+            const tryNext = () => {
+                if (idx >= candidates.length) {
+                    img.style.display = "none";
+                    return;
+                }
+                img.src = candidates[idx++];
+            };
+
+            img.onerror = tryNext;
+            tryNext();
+        });
+    }
 
     async function cargarTickerBVC() {
         try {
@@ -94,15 +94,16 @@ function aplicarLogosBotones() {
             });
 
             tickerCache = map;
+            console.log(`📡 [app.js] ticker cargado: ${map.size} símbolos`);
             return map;
         } catch (e) {
-            console.warn("⚠️ No se pudo cargar ticker BVC (posible CORS o red):", e);
+            console.warn("⚠️ [app.js] No se pudo cargar ticker BVC:", e);
             return tickerCache;
         }
     }
 
     async function cargarResumenSimbolo(symbol) {
-        console.log(`📊 Cargando resumen para: ${symbol}`);
+        console.log(`📊 [app.js] cargarResumenSimbolo("${symbol}")`);
         try {
             const url = `${RESUMEN_URL}?simbolo=${encodeURIComponent(symbol)}`;
             const res = await fetch(url);
@@ -112,7 +113,7 @@ function aplicarLogosBotones() {
 
             const item = mercado.find(m => m.simbolo === symbol);
             if (!item) {
-                console.warn(`⚠️ No hay datos de resumen para ${symbol}`);
+                console.warn(`⚠️ [app.js] No hay datos de resumen para ${symbol}`);
                 return;
             }
 
@@ -150,7 +151,7 @@ function aplicarLogosBotones() {
                 `;
             }
         } catch (e) {
-            console.error("❌ Error cargando resumen:", e);
+            console.error("❌ [app.js] Error cargando resumen:", e);
         }
     }
 
@@ -165,9 +166,12 @@ function aplicarLogosBotones() {
     }
 
     function notificarModulos(symbol) {
+        console.log(`🔔 [app.js] notificarModulos("${symbol}")`);
         const funciones = [
             "actualizarVelaDelta",
             "actualizarDeltaOperaciones",
+            "actualizarFlujoIntradia",
+            "actualizarDominanciaBVC",
             "actualizarVelasInteligentes",
             "actualizarDeltaBook",
             "actualizarLibroProfundidad",
@@ -180,6 +184,7 @@ function aplicarLogosBotones() {
             "actualizarResumenTarjetas",
             "actualizarLibroOrdenes",
             "actualizarVolumen",
+            "cargarDeltaBVC",
         ];
 
         funciones.forEach(fn => {
@@ -187,27 +192,35 @@ function aplicarLogosBotones() {
                 try {
                     window[fn](symbol);
                 } catch (e) {
-                    console.error(`❌ Error en ${fn}(${symbol}):`, e);
+                    console.error(`❌ [app.js] Error en ${fn}(${symbol}):`, e);
                 }
             }
         });
     }
 
-    // Botones de activos
-    document.querySelectorAll(".asset-btn").forEach(btn => {
-        btn.addEventListener("click", function () {
-            document.querySelectorAll(".asset-btn").forEach(b => b.classList.remove("active"));
-            this.classList.add("active");
+    // ========================================================================
+    // DELEGACIÓN DE EVENTOS: un solo listener en document para todos los
+    // .asset-btn, presentes y futuros (renderizados dinámicamente).
+    // ========================================================================
+    document.addEventListener("click", function (e) {
+        const btn = e.target.closest(".asset-btn");
+        if (!btn) return;
 
-            const symbol = this.dataset.symbol;
-            if (!symbol) return;
+        const symbol = btn.dataset.symbol;
+        console.log(`🖱️ [app.js] CLICK delegado en .asset-btn → symbol="${symbol}"`);
+        if (!symbol) {
+            console.warn("⚠️ [app.js] Botón sin data-symbol, ignorado");
+            return;
+        }
 
-            simboloActivo = symbol;
-            console.log(`🔘 Cambiando a: ${symbol}`);
+        document.querySelectorAll(".asset-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
 
-            cargarResumenSimbolo(symbol);
-            notificarModulos(symbol);
-        });
+        simboloActivo = symbol;
+        console.log(`🔘 [app.js] Cambiando a: ${symbol}`);
+
+        cargarResumenSimbolo(symbol);
+        notificarModulos(symbol);
     });
 
     // Carga inicial
@@ -215,6 +228,8 @@ function aplicarLogosBotones() {
         document.querySelector(".asset-btn.active") ||
         document.querySelector(".asset-btn");
     const symbolInicial = botonActivoInicial ? botonActivoInicial.dataset.symbol : "ABC.A";
+
+    console.log(`🚀 [app.js] symbolInicial = "${symbolInicial}"`);
 
     if (botonActivoInicial) botonActivoInicial.classList.add("active");
     simboloActivo = symbolInicial;
