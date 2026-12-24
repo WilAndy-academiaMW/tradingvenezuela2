@@ -1,8 +1,3 @@
-
-
-
-
-
 // ============================================================================
 // DELTA FLOW BVC — Vista 2 Lados (ASK izquierda | BIS derecha)
 // ============================================================================
@@ -17,25 +12,24 @@ let bvcBloquesAsk = [];
 let bvcBloquesBis = [];
 let bvcUltimoPrecioRef = 0;
 
-// 🔹 Diccionario con nombres CORTOS para que quepan en la fila
 const CASAS_BOLSA = {
-  "5": "AGRONET VALORES CASA DE BOLSA C.A.",
-  "6": "MERCANTIL MERINVEST, CASA DE BOLSA, C.A.",
-  "10": "CAJA CARACAS CASA DE BOLSA, C.A.",
-  "17": "FIVENCA CASA DE BOLSA, C.A.",
-  "20": "PER CAPITAL CASA DE BOLSA, C.A.",
+  "5": "AGRONET",
+  "6": "MERCANTIL MERINVEST",
+  "10": "CAJA CARACAS",
+  "17": "FIVENCA",
+  "20": "PER CAPITAL",
   "32": "MERCOSUR",
   "33": "CASA 33",
-  "40": "SOLFIN CASA DE BOLSA, C.A.",
-  "49": "INTERBONO CASA DE BOLSA, C.A.",
+  "40": "SOLFIN",
+  "49": "INTERBONO",
   "52": "CASA 52",
-  "58": "RATIO CASA DE BOLSA, C.A.",
-  "64": "RENDIVALORES CASA DE BOLSA. C.A.",
-  "71": "KOI INVEST CASA DE BOLSA, C.A.",
+  "58": "RATIO",
+  "64": "RENDIVALORES",
+  "71": "KOI INVEST",
   "72": "CASA 72",
-  "76": "GRUPO ITALCAPITAL CASA DE BOLSA, C.A.",
-  "77": "BNCI CASA DE BOLSA, C.A.",
-  "83": "INVERCAPITAL CASA DE BOLSA, S.A."
+  "76": "ITALCAPITAL",
+  "77": "BNCI",
+  "83": "INVERCAPITAL"
 };
 
 function normalizarSimboloBVC(sym) {
@@ -59,29 +53,49 @@ function fmtMontoBs(v) {
   return `Bs ${new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)}`;
 }
 
-// 🔹 Limpia nombres largos y resume:
-// - Si el campo trae más de 2 corredores (separados por /) -> "Varias entidades"
-// - Si trae 1 o 2, traduce y recorta el sufijo "CASA DE BOLSA..."
+function obtenerFechaHoyVE() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Caracas',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date());
+}
+
+function formatearFechaHoraBloque(fecha, hora) {
+  const f = String(fecha || '').trim();
+  const h = String(hora || '--:--:--').trim();
+  const hoyVE = obtenerFechaHoyVE();
+  const esHoy = Boolean(f) && f === hoyVE;
+
+  if (!f) return { texto: h, esHoy: false, titulo: h };
+  return {
+    texto: `${f} · ${h}${esHoy ? ' (HOY)' : ''}`,
+    esHoy,
+    titulo: `Fecha: ${f} | Hora: ${h}`
+  };
+}
+
 function limpiarNombreCorredor(raw) {
   let s = String(raw || '').trim();
   if (!s) return '-';
-  // Si viene con código numérico exacto en el diccionario
   if (CASAS_BOLSA[s]) return CASAS_BOLSA[s];
-  // Quitar sufijos largos comunes
-  s = s.replace(/\s+CASA DE BOLSA.*$/i, '')
-       .replace(/\s*,?\s*S\.?A\.?.*$/i, '')
-       .replace(/\s*,?\s*C\.?A\.?.*$/i, '')
-       .trim();
-  // Buscar coincidencia parcial en el diccionario
+
+  s = s
+    .replace(/\bCASA DE BOLSA\b.*$/i, '')
+    .replace(/\bVALORES\b.*$/i, '')
+    .replace(/,?\s*\b(S\.?A\.?|C\.?A\.?)\b.*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
   for (const [k, v] of Object.entries(CASAS_BOLSA)) {
-    if (s.toUpperCase().includes(k)) return v;
+    if (s === k || s.toUpperCase().includes(v)) return v;
   }
-  return s;
+  return s || '-';
 }
 
 function resumirCorredores(str) {
   if (!str) return '-';
-  // A veces el backend ya mandó los códigos con "/" (ej. "32/40"), otras veces nombres completos
   const partes = String(str)
     .split('/')
     .map(c => c.trim())
@@ -93,12 +107,31 @@ function resumirCorredores(str) {
   return partes.map(limpiarNombreCorredor).join(' / ');
 }
 
-function renderListaBloques(containerId, bloques, tipo) {
+function asegurarContenedorGrid(cont) {
+  const parent = cont.parentElement;
+  if (!parent) return;
+
+  parent.style.minWidth = '0';
+  parent.style.maxWidth = '100%';
+  parent.style.overflow = 'hidden';
+
+  if (parent.classList.contains('quad-section-grid')) {
+    parent.style.display = 'grid';
+    parent.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+    parent.style.gap = '12px';
+  }
+}
+
+function renderListaBloques(containerId, bloques, tipo, maxVolGlobal) {
   const cont = document.getElementById(containerId);
   if (!cont) return;
 
+  asegurarContenedorGrid(cont);
+
   cont.innerHTML = '';
   cont.style.width = '100%';
+  cont.style.minWidth = '0';
+  cont.style.maxWidth = '100%';
   cont.style.boxSizing = 'border-box';
   cont.style.overflow = 'hidden';
 
@@ -108,32 +141,39 @@ function renderListaBloques(containerId, bloques, tipo) {
   }
 
   const esAsk = tipo === 'ask';
-  const maxVol = Math.max(...bloques.map(b => b.volumen), 1);
+  const baseMax = Math.max(Number(maxVolGlobal) || 0, 1);
 
   for (const b of bloques) {
-    const pct = Math.max(4, Math.min(100, (b.volumen / maxVol) * 100));
+    const pct = Math.max(3, Math.min(100, (b.volumen / baseMax) * 100));
     const montoTotal = b.precio * b.volumen;
+    const fh = formatearFechaHoraBloque(b.fecha, b.hora_inicio);
 
     const row = document.createElement('div');
     row.style.cssText = `
       position: relative;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       box-sizing: border-box;
       border-radius: 5px;
       overflow: hidden;
-      background: rgba(17, 24, 39, 0.55);
+      background: rgba(17, 24, 39, 0.65);
+      border: 1px solid rgba(30, 41, 59, 0.7);
       padding: 6px 8px;
     `;
 
     const bar = document.createElement('div');
     bar.style.cssText = `
       position: absolute;
-      top: 0; bottom: 0;
+      top: 0;
+      bottom: 0;
       ${esAsk ? 'left: 0;' : 'right: 0;'}
       width: ${pct.toFixed(1)}%;
+      max-width: 100%;
       background: ${esAsk ? 'rgba(198, 40, 40, 0.30)' : 'rgba(0, 176, 107, 0.30)'};
       border-${esAsk ? 'left' : 'right'}: 2px solid ${esAsk ? '#ff5252' : '#00e676'};
       pointer-events: none;
+      z-index: 1;
     `;
 
     const content = document.createElement('div');
@@ -141,9 +181,11 @@ function renderListaBloques(containerId, bloques, tipo) {
       position: relative;
       z-index: 2;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       box-sizing: border-box;
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
       gap: 8px;
       overflow: hidden;
@@ -153,10 +195,8 @@ function renderListaBloques(containerId, bloques, tipo) {
     const vendTxt = resumirCorredores(b.corredor_vendedor);
     const textoEntidades = `C: ${compTxt} | V: ${vendTxt}`;
 
-    // Columna izquierda (precio + volumen/monto)
     const leftDiv = document.createElement('div');
     leftDiv.style.cssText = `
-      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       gap: 1px;
@@ -170,11 +210,10 @@ function renderListaBloques(containerId, bloques, tipo) {
       </span>
     `;
 
-    // Columna derecha (entidades + hora) — con min-width:0 para que flexbox la encoja
     const rightDiv = document.createElement('div');
     rightDiv.style.cssText = `
-      flex: 1 1 0;
       min-width: 0;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       gap: 1px;
@@ -187,10 +226,11 @@ function renderListaBloques(containerId, bloques, tipo) {
     entidadesSpan.style.cssText = `
       display: block;
       width: 100%;
+      max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #94a3b8;
+      color: #cbd5e1;
       font-size: 10px;
     `;
     entidadesSpan.textContent = textoEntidades;
@@ -200,13 +240,16 @@ function renderListaBloques(containerId, bloques, tipo) {
     horaSpan.style.cssText = `
       display: block;
       width: 100%;
+      max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #64748b;
+      color: ${fh.esHoy ? '#38bdf8' : '#64748b'};
+      font-weight: ${fh.esHoy ? 'bold' : 'normal'};
       font-size: 10px;
     `;
-    horaSpan.textContent = b.hora_inicio || '--:--:--';
+    horaSpan.textContent = fh.texto;
+    horaSpan.title = fh.titulo;
 
     rightDiv.appendChild(entidadesSpan);
     rightDiv.appendChild(horaSpan);
@@ -224,8 +267,13 @@ function renderizarTodo() {
   const askVisibles = bvcMostrarTodas ? bvcBloquesAsk : bvcBloquesAsk.slice(0, LIMITE_TOP);
   const bisVisibles = bvcMostrarTodas ? bvcBloquesBis : bvcBloquesBis.slice(0, LIMITE_TOP);
 
-  renderListaBloques('bvc-lista-ask', askVisibles, 'ask');
-  renderListaBloques('bvc-lista-bis', bisVisibles, 'bis');
+  // Escala global compartida entre ASK y BIS para evitar ruido visual
+  const maxAsk = askVisibles.length ? Math.max(...askVisibles.map(b => b.volumen)) : 0;
+  const maxBis = bisVisibles.length ? Math.max(...bisVisibles.map(b => b.volumen)) : 0;
+  const maxVolGlobal = Math.max(maxAsk, maxBis, 1);
+
+  renderListaBloques('bvc-lista-ask', askVisibles, 'ask', maxVolGlobal);
+  renderListaBloques('bvc-lista-bis', bisVisibles, 'bis', maxVolGlobal);
 
   const btn = document.getElementById('btn-toggle-bvc-limite');
   if (btn) {
@@ -316,7 +364,6 @@ async function cargarDeltaCuadrantesBVC(simbolo) {
 
     bvcUltimoPrecioRef = ultimo.precio;
     renderizarTodo();
-
   } catch (err) {
     console.error('❌ [Delta BVC]:', err);
     bvcBloquesAsk = [];
