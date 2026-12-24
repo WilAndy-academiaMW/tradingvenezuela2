@@ -108,7 +108,7 @@
   </section>
 
   <!-- VOLUMEN HISTÓRICO -->
-  <div style="max-width: 1200px; margin: 24px auto; padding: 0 16px; position: relative; z-index: 1;">
+  <div style="max-width: 1100px; margin: 24px auto; padding: 0 16px; position: relative; z-index: 1;">
     <div style="background: #0a0a1a; padding: 16px; border-radius: 16px; border: 1px solid #1a1a3e;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
         <span style="color: #60a5fa; font-size: 13px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">
@@ -159,7 +159,7 @@
   </div>
 
   <!-- VELA DELTA -->
-  <div style="max-width: 1200px; margin: 24px auto; padding: 0 16px;">
+  <div style="max-width: 1100px; margin: 24px auto; padding: 0 16px;">
     <div style="background: #0a0a1a; padding: 16px; border-radius: 16px; border: 1px solid #1a1a3e;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
         <span style="color: #f87171; font-size: 13px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">📈 VELA DELTA book</span>
@@ -172,7 +172,7 @@
   </div>
 
   <!-- DELTA BOOK -->
-  <div style="max-width: 1200px; margin: 24px auto 0; padding: 0 16px;">
+  <div style="max-width: 1100px; margin: 24px auto 0; padding: 0 16px;">
     <div style="background: #0a0a1a; border-radius: 16px; border: 1px solid #1a1a3e; overflow: hidden;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-bottom: 1px solid #1a1a3e;">
         <span style="color: #f87171; font-size: 13px; font-weight: bold; font-family: 'Courier New', monospace; letter-spacing: 1px;">📊 DELTA BOOK</span>
@@ -218,24 +218,26 @@
   </div>
 
   <!-- DELTA FLOW BVC 4 CUADRANTES -->
-  <div style="max-width: 1200px; margin: 24px auto 0; padding: 0 16px;">
+  <div style="max-width: 1100px; margin: 24px auto 0; padding: 0 16px;">
   <div style="background: #0a0c12; border-radius: 14px; border: 1px solid #161d2b; overflow: hidden; font-family: 'Courier New', monospace;">
     
     <!-- HEADER CON FECHA, PRECIO Y BOTÓN TOP 7 / TODAS -->
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 20px; border-bottom: 1px solid #161d2b; background: #090b10;">
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <span id="titulo-delta-bvc" style="color: #94a3b8; font-size: 12px; font-weight: bold; letter-spacing: 0.9px;">⚡ DELTA FLOW BVC</span>
-        <span id="bvc-fecha-ref" style="color: #64748b; font-size: 11px;">📅 ----/--/--</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-        <button id="btn-toggle-bvc-limite" type="button" style="background: #111827; color: #cbd5e1; border: 1px solid #263248; border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: bold; cursor: pointer; font-family: 'Courier New', monospace;">
-          Ver todas
-        </button>
-        <span id="bvc-hora-ref" style="color: #64748b; font-size: 11px;">--:--:--</span>
-        <span style="color: #64748b; font-size: 10px; letter-spacing: 1px;">PRECIO ACTUAL:</span>
-        <span id="bvc-ref-precio" style="color: #ffd700; font-size: 18px; font-weight: bold;">Bs 0,00</span>
-      </div>
-    </div>
+    <!-- En la barra superior de DELTA FLOW BVC -->
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+  <button id="btn-toggle-bvc-dia" type="button" style="background: #111827; color: #38bdf8; border: 1px solid #263248; border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: bold; cursor: pointer; font-family: 'Courier New', monospace;">
+    Solo último día
+  </button>
+  <button id="btn-toggle-bvc-limite" type="button" style="background: #111827; color: #cbd5e1; border: 1px solid #263248; border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: bold; cursor: pointer; font-family: 'Courier New', monospace;">
+    Ver más
+  </button>
+  <span id="precio-actual-bvc" style="color: #ffd700; font-size: 13px; font-weight: bold;">Bs 0,00</span>
+</div>
+
+<!-- Entre la sección superior (>= ref) y la inferior (< ref) en ambos lados -->
+<div id="bvc-linea-cero" style="display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; margin: 8px 0; background: rgba(56, 189, 248, 0.10); border-top: 1px solid rgba(56, 189, 248, 0.55); border-bottom: 1px solid rgba(56, 189, 248, 0.55); font-size: 11px; font-weight: bold; color: #7dd3fc;">
+  <span>◆ LÍNEA 0 · PRECIO ACCIÓN</span>
+  <span id="bvc-linea-cero-precio" style="color: #ffd700;">Bs 0,00</span>
+</div>
 
     <!-- CUERPO: 2 COLUMNAS (ASK | BIS) -->
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: #0a0c12;">

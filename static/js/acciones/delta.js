@@ -8,14 +8,28 @@ const LIMITE_TOP = 7;
 let bvcInterval = null;
 let bvcSimboloActual = 'BNC';
 let bvcMostrarTodas = false;
+let bvcSoloUltimoDia = true;
+
+let bvcBloquesAll = [];
 let bvcBloquesAsk = [];
 let bvcBloquesBis = [];
 let bvcUltimoPrecioRef = 0;
+let bvcFechaUltimoDia = '';
 
 const CASAS_BOLSA = {
+  "2": "VALORES VENCRED CASA DE BOLSA, S.A.",
+  "3": "GRUPO BURSATIL VENEZOLANO CASA DE BOLSA, C.A",
+  "4":"ACTIVALORES CASA DE BOLSA S.A.",
   "5": "AGRONET",
   "6": "MERCANTIL MERINVEST",
+  "7":"PLATINUM CASA DE BOLSA, C.A.",
+  "8":"ARAGUANEY CASA DE BOLSA, C.A.",
+  "9":"ACCIONA CASA DE BOLSA, S.A.",
   "10": "CAJA CARACAS",
+  "11":"FIDUCIA CASA DE BOLSA, C.A",
+  "12":"INTERBURSA CASA DE BOLSA, C.A.",
+  "14":"FINANCORP VALORES CASA DE BOLSA, C.A.",
+  "15":"KAIZEN CASA DE BOLSA C.A.",
   "17": "FIVENCA",
   "20": "PER CAPITAL",
   "32": "MERCOSUR",
@@ -60,6 +74,31 @@ function obtenerFechaHoyVE() {
     month: '2-digit',
     day: '2-digit'
   }).format(new Date());
+}
+
+function timestampBloque(b) {
+  const fecha = String(b.fecha || '0000-00-00').trim();
+  const horaRaw = String(b.hora_inicio || b.hora_fin || '00:00:00').trim();
+  const partesHora = horaRaw.split(':').map(n => String(Number(n) || 0).padStart(2, '0'));
+  const horaNorm = [
+    partesHora[0] || '00',
+    partesHora[1] || '00',
+    partesHora[2] || '00'
+  ].join(':');
+
+  const dt = Date.parse(`${fecha}T${horaNorm}`);
+  if (Number.isFinite(dt)) return dt;
+
+  const soloNum = Number(`${fecha.replace(/\D/g, '')}${horaNorm.replace(/\D/g, '')}`);
+  return Number.isFinite(soloNum) ? soloNum : 0;
+}
+
+function compararBloquesPorHorarioDesc(a, b) {
+  const diffTs = timestampBloque(b) - timestampBloque(a);
+  if (diffTs !== 0) return diffTs;
+  const diffRank = (Number(b.rank_dia) || 0) - (Number(a.rank_dia) || 0);
+  if (diffRank !== 0) return diffRank;
+  return (Number(b.volumen) || 0) - (Number(a.volumen) || 0);
 }
 
 function formatearFechaHoraBloque(fecha, hora) {
@@ -136,7 +175,7 @@ function renderListaBloques(containerId, bloques, tipo, maxVolGlobal) {
   cont.style.overflow = 'hidden';
 
   if (!bloques.length) {
-    cont.innerHTML = `<div style="color:#475569;text-align:center;padding:14px;font-size:11px;">Sin bloques</div>`;
+    cont.innerHTML = `<div style="color:#475569;text-align:center;padding:10px;font-size:11px;">Sin bloques</div>`;
     return;
   }
 
@@ -263,26 +302,133 @@ function renderListaBloques(containerId, bloques, tipo, maxVolGlobal) {
   }
 }
 
-function renderizarTodo() {
-  const askVisibles = bvcMostrarTodas ? bvcBloquesAsk : bvcBloquesAsk.slice(0, LIMITE_TOP);
-  const bisVisibles = bvcMostrarTodas ? bvcBloquesBis : bvcBloquesBis.slice(0, LIMITE_TOP);
+function aplicarLimite(lista) {
+  return bvcMostrarTodas ? lista : lista.slice(0, LIMITE_TOP);
+}
 
-  // Escala global compartida entre ASK y BIS para evitar ruido visual
-  const maxAsk = askVisibles.length ? Math.max(...askVisibles.map(b => b.volumen)) : 0;
-  const maxBis = bisVisibles.length ? Math.max(...bisVisibles.map(b => b.volumen)) : 0;
-  const maxVolGlobal = Math.max(maxAsk, maxBis, 1);
+function actualizarRectanguloPrecioCierre(ref) {
+  const textoPrecio = `Bs ${fmtPrecioVE(ref)}`;
+  const lineaZeroTxt = document.getElementById('bvc-linea-cero-precio');
+  const precioActualTxt = document.getElementById('precio-actual-bvc');
 
-  renderListaBloques('bvc-lista-ask', askVisibles, 'ask', maxVolGlobal);
-  renderListaBloques('bvc-lista-bis', bisVisibles, 'bis', maxVolGlobal);
+  if (lineaZeroTxt) lineaZeroTxt.textContent = textoPrecio;
+  if (precioActualTxt) precioActualTxt.textContent = textoPrecio;
 
-  const btn = document.getElementById('btn-toggle-bvc-limite');
-  if (btn) {
-    const hayMas = bvcBloquesAsk.length > LIMITE_TOP || bvcBloquesBis.length > LIMITE_TOP;
-    btn.style.display = hayMas ? 'inline-block' : 'none';
-    btn.textContent = bvcMostrarTodas ? `Ver top ${LIMITE_TOP} / lado` : 'Ver todas';
+  const lineaZero = document.getElementById('bvc-linea-cero');
+  if (!lineaZero) return;
+
+  lineaZero.style.width = '100%';
+  lineaZero.style.boxSizing = 'border-box';
+  lineaZero.style.overflow = 'hidden';
+
+  let badge = document.getElementById('bvc-cierre-rectangulo');
+  if (!badge) {
+    badge = document.createElement('div');
+    badge.id = 'bvc-cierre-rectangulo';
+    badge.style.cssText = `
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #64748b;
+      border-radius: 6px;
+      padding: 3px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    `;
+    lineaZero.style.display = 'grid';
+    lineaZero.style.gridTemplateColumns = 'minmax(0, 1fr) auto minmax(0, 1fr)';
+    lineaZero.style.alignItems = 'center';
+    lineaZero.style.gap = '8px';
+
+    if (lineaZeroTxt) lineaZeroTxt.style.display = 'none';
+
+    const rightSpacer = document.createElement('span');
+    rightSpacer.style.cssText = `
+      text-align: right;
+      color: #94a3b8;
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    `;
+    rightSpacer.textContent = 'CIERRE';
+
+    lineaZero.appendChild(badge);
+    lineaZero.appendChild(rightSpacer);
   }
 
-  actualizarDominancia(bvcBloquesBis, bvcBloquesAsk);
+  badge.textContent = textoPrecio;
+}
+
+function renderizarTodo() {
+  const ref = Number(bvcUltimoPrecioRef) || 0;
+
+  const askFiltrados = (bvcSoloUltimoDia && bvcFechaUltimoDia
+    ? bvcBloquesAsk.filter(b => b.fecha === bvcFechaUltimoDia)
+    : bvcBloquesAsk).slice().sort(compararBloquesPorHorarioDesc);
+
+  const bisFiltrados = (bvcSoloUltimoDia && bvcFechaUltimoDia
+    ? bvcBloquesBis.filter(b => b.fecha === bvcFechaUltimoDia)
+    : bvcBloquesBis).slice().sort(compararBloquesPorHorarioDesc);
+
+  const usaCuadrantes = Boolean(
+    document.getElementById('bvc-q-sup-ask') || document.getElementById('bvc-q-inf-ask')
+  );
+
+  let hayMas = false;
+
+  if (usaCuadrantes) {
+    const askSup = aplicarLimite(askFiltrados.filter(b => b.precio >= ref));
+    const askInf = aplicarLimite(askFiltrados.filter(b => b.precio < ref));
+    const bisSup = aplicarLimite(bisFiltrados.filter(b => b.precio >= ref));
+    const bisInf = aplicarLimite(bisFiltrados.filter(b => b.precio < ref));
+
+    const visibles = [...askSup, ...askInf, ...bisSup, ...bisInf];
+    const maxVolGlobal = visibles.length ? Math.max(...visibles.map(b => b.volumen), 1) : 1;
+
+    renderListaBloques('bvc-q-sup-ask', askSup, 'ask', maxVolGlobal);
+    renderListaBloques('bvc-q-inf-ask', askInf, 'ask', maxVolGlobal);
+    renderListaBloques('bvc-q-sup-bid', bisSup, 'bis', maxVolGlobal);
+    renderListaBloques('bvc-q-inf-bid', bisInf, 'bis', maxVolGlobal);
+
+    hayMas =
+      askFiltrados.filter(b => b.precio >= ref).length > LIMITE_TOP ||
+      askFiltrados.filter(b => b.precio < ref).length > LIMITE_TOP ||
+      bisFiltrados.filter(b => b.precio >= ref).length > LIMITE_TOP ||
+      bisFiltrados.filter(b => b.precio < ref).length > LIMITE_TOP;
+  } else {
+    // Lista única por lado: orden estricto por horario descendente en AMBOS lados
+    const askVisibles = aplicarLimite(askFiltrados);
+    const bisVisibles = aplicarLimite(bisFiltrados);
+
+    const visibles = [...askVisibles, ...bisVisibles];
+    const maxVolGlobal = visibles.length ? Math.max(...visibles.map(b => b.volumen), 1) : 1;
+
+    renderListaBloques('bvc-lista-ask', askVisibles, 'ask', maxVolGlobal);
+    renderListaBloques('bvc-lista-bis', bisVisibles, 'bis', maxVolGlobal);
+
+    hayMas = askFiltrados.length > LIMITE_TOP || bisFiltrados.length > LIMITE_TOP;
+  }
+
+  actualizarRectanguloPrecioCierre(ref);
+
+  const btnLim = document.getElementById('btn-toggle-bvc-limite');
+  if (btnLim) {
+    btnLim.style.display = hayMas ? 'inline-block' : 'none';
+    btnLim.textContent = bvcMostrarTodas ? `Top ${LIMITE_TOP}` : 'Ver más';
+  }
+
+  const btnDia = document.getElementById('btn-toggle-bvc-dia');
+  if (btnDia) {
+    btnDia.textContent = bvcSoloUltimoDia
+      ? `Día: ${bvcFechaUltimoDia || 'Último'}`
+      : 'Ver todas las fechas';
+    btnDia.style.borderColor = bvcSoloUltimoDia ? '#38bdf8' : '#263248';
+  }
+
+  actualizarDominancia(bisFiltrados, askFiltrados);
 }
 
 function actualizarDominancia(bloquesBis, bloquesAsk) {
@@ -293,7 +439,7 @@ function actualizarDominancia(bloquesBis, bloquesAsk) {
   const pctBis = total > 0 ? (volBis / total) * 100 : 50;
   const pctAsk = total > 0 ? (volAsk / total) * 100 : 50;
 
-  const bar = document.getElementById('bvc-dom-bar');
+  const bar = document.getElementById('bvc-dom-bar') || document.getElementById('bvc-dom-grad-bar');
   const pctTxt = document.getElementById('bvc-dom-pct-txt');
 
   if (bar) bar.style.width = `${pctBis.toFixed(2)}%`;
@@ -343,26 +489,36 @@ async function cargarDeltaCuadrantesBVC(simbolo) {
       }))
       .filter(b => b.precio > 0 && b.volumen > 0);
 
+    bvcBloquesAll = bloques;
+
     if (bloques.length === 0) {
       bvcBloquesAsk = [];
       bvcBloquesBis = [];
+      bvcFechaUltimoDia = '';
       actualizarHeader(sym, [], null);
       renderizarTodo();
       return;
     }
 
-    const ultimo = bloques[bloques.length - 1];
-    actualizarHeader(sym, opsRaw, ultimo);
+    const fechasOrdenadas = bloques
+      .map(b => b.fecha)
+      .filter(Boolean)
+      .sort();
+    bvcFechaUltimoDia = fechasOrdenadas[fechasOrdenadas.length - 1] || '';
+
+    const bloquesOrdenados = bloques.slice().sort(compararBloquesPorHorarioDesc);
+    const ultimo = bloquesOrdenados[0];
+    bvcUltimoPrecioRef = Number(data.precio_referencia ?? data.ultimo_precio ?? ultimo.precio) || ultimo.precio;
+    actualizarHeader(sym, opsRaw, { ...ultimo, precio: bvcUltimoPrecioRef });
 
     bvcBloquesAsk = bloques
       .filter(b => b.tendencia === 'ask' || b.tendencia === 'open')
-      .sort((a, b) => b.volumen - a.volumen);
+      .sort(compararBloquesPorHorarioDesc);
 
     bvcBloquesBis = bloques
       .filter(b => b.tendencia === 'bis')
-      .sort((a, b) => b.volumen - a.volumen);
+      .sort(compararBloquesPorHorarioDesc);
 
-    bvcUltimoPrecioRef = ultimo.precio;
     renderizarTodo();
   } catch (err) {
     console.error('❌ [Delta BVC]:', err);
@@ -386,10 +542,18 @@ window.actualizarDeltaFlowBVC = cargarDeltaCuadrantesBVC;
 window.setSimboloDeltaBVC = (sym) => cargarDeltaCuadrantesBVC(sym);
 
 document.addEventListener('DOMContentLoaded', () => {
-  const btnToggle = document.getElementById('btn-toggle-bvc-limite');
-  if (btnToggle) {
-    btnToggle.addEventListener('click', () => {
+  const btnLimite = document.getElementById('btn-toggle-bvc-limite');
+  if (btnLimite) {
+    btnLimite.addEventListener('click', () => {
       bvcMostrarTodas = !bvcMostrarTodas;
+      renderizarTodo();
+    });
+  }
+
+  const btnDia = document.getElementById('btn-toggle-bvc-dia');
+  if (btnDia) {
+    btnDia.addEventListener('click', () => {
+      bvcSoloUltimoDia = !bvcSoloUltimoDia;
       renderizarTodo();
     });
   }
