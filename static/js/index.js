@@ -78,7 +78,7 @@ window.chart = LightweightCharts.createChart(chartElement, {
         timeVisible: true,
         borderColor: '#485c7b',
         barSpacing: 10,
-        rightOffset: 150, // Espacio futuro a la derecha de la última vela
+        rightOffset: 150,
         minBarSpacing: 0.1,
         fixLeftEdge: false,
         fixRightEdge: false,
@@ -104,6 +104,14 @@ const resizeObserver = new ResizeObserver(entries => {
     if (entries.length === 0 || !entries[0].contentRect) return;
     const { width, height } = entries[0].contentRect;
     window.chart.applyOptions({ width: width, height: height });
+
+    // Re-renderizar overlays al cambiar tamaño
+    requestAnimationFrame(() => {
+        window.trendLines?.forEach(l => l?.actualizar?.());
+        window.horizontalLines?.forEach(l => l?.actualizar?.());
+        window.rectangles?.forEach(r => r?.actualizar?.());
+        window.riesgosGuardados?.forEach(r => r?.actualizar?.());
+    });
 });
 resizeObserver.observe(chartElement);
 
@@ -162,15 +170,8 @@ function crearWhitespaceFuturo(velas, tf, cantidad = 120) {
     };
 
     const pasoPorTF = {
-        '1m': 60,
-        '5m': 300,
-        '15m': 900,
-        '30m': 1800,
-        '1h': 3600,
-        '4h': 14400,
-        '1d': 86400,
-        '1w': 604800,
-        '1M': 2592000
+        '1m': 60, '5m': 300, '15m': 900, '30m': 1800,
+        '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2592000
     };
 
     const tUlt = aSegundos(ultimo.time);
@@ -198,14 +199,12 @@ function renderizarSegunTipo(datos) {
 
     asegurarSerieTipo(window.tipoGraficoActual);
 
-    // Ocultar todas las series
     if (window.candlestickSeries) window.candlestickSeries.applyOptions({ visible: false });
     if (window.lineSeriesChart)   window.lineSeriesChart.applyOptions({ visible: false });
     if (window.barSeriesChart)    window.barSeriesChart.applyOptions({ visible: false });
 
     const futuros = crearWhitespaceFuturo(datos, window.temporalidadActual, 120);
 
-    // Mostrar y pintar según tipo + espacio futuro (whitespace)
     if (window.tipoGraficoActual === 'candles') {
         window.candlestickSeries.applyOptions({ visible: true });
         window.candlestickSeries.setData([...datos, ...futuros]);
@@ -262,8 +261,6 @@ function cambiarTipoGrafico(tipo, elemento) {
 
     console.log(`📊 Tipo de gráfico cambiado a: ${tipo}`);
 }
-
-// Exponer globalmente (por si el HTML llama onclick)
 window.cambiarTipoGrafico = cambiarTipoGrafico;
 
 // ==========================================
@@ -299,7 +296,6 @@ function formatearDatos(filas, tf) {
         const close = leer(row, 'Cierre');
         const volume = leer(row, 'VOLUMEN');
 
-        // Validación estricta: Si falta algún precio o hay incoherencias, descartar
         if (open === null || high === null || low === null || close === null) return null;
         if (high < low) return null;
         if (close === 0 || open === 0) return null;
@@ -314,14 +310,12 @@ function formatearDatos(filas, tf) {
         };
     }).filter(item => item !== null);
 
-    // ORDENAR por tiempo ascendente
     formattedData.sort((a, b) => {
         const t1 = typeof a.time === 'string' ? new Date(a.time).getTime() : a.time * 1000;
         const t2 = typeof b.time === 'string' ? new Date(b.time).getTime() : b.time * 1000;
         return t1 - t2;
     });
 
-    // ELIMINAR DUPLICADOS (Esto evita el error 'Value is null')
     const dataUnica = [];
     const fechasVistas = new Set();
 
@@ -350,7 +344,6 @@ async function cargarGrafica() {
     const divisaEndpoint = (window.monedaVisual === 'EUR') ? 'euro' : 'ves';
     const API_BASE = window.API_BASE || 'https://api.tradingvenezuela.com';
 
-    // 👇 LÍMITE: 500 velas (diaria, semanal y mensual) 👇
     const LIMITE_TOTAL = 500;
 
     console.log(`⚡ [Streaming] Cargando ${LIMITE_TOTAL} velas de ${window.monedaActual} (${tf})...`);
@@ -359,13 +352,11 @@ async function cargarGrafica() {
     window.seriesData = [];
     window.velasCargadas = 0;
 
-    // Limpiar series según tipo activo
     if (window.candlestickSeries) window.candlestickSeries.setData([]);
     if (window.lineSeriesChart)   window.lineSeriesChart.setData([]);
     if (window.barSeriesChart)    window.barSeriesChart.setData([]);
 
     try {
-        // Una sola petición con el límite completo
         const url = `${API_BASE}/api/acciones/${temporalidadEndpoint}/${divisaEndpoint}/${simboloArchivo}?limit=${LIMITE_TOTAL}&offset=0`;
         const response = await fetch(url);
         const rawText = await response.text();
@@ -385,10 +376,8 @@ async function cargarGrafica() {
         window.seriesData = velas;
         window.velasCargadas = velas.length;
 
-        // 👇 Renderizar según el tipo de gráfico activo + whitespace futuro 👇
         renderizarSegunTipo(velas);
 
-        // Zoom a las últimas 100 velas dejando margen hacia el futuro
         if (velas.length > 0) {
             const total = velas.length;
             const velasAMostrar = Math.min(100, total);
@@ -398,7 +387,6 @@ async function cargarGrafica() {
             });
         }
 
-        // Precio superior
         if (velas.length > 0) {
             const ultimoDato = velas[velas.length - 1];
             const precioDisplay = document.getElementById('price-display');
@@ -409,7 +397,6 @@ async function cargarGrafica() {
             }
         }
 
-        // Forzar autoscale (problema EUR)
         if (window.chart) {
             window.chart.priceScale('right').applyOptions({ autoScale: true });
         }
@@ -422,8 +409,6 @@ async function cargarGrafica() {
         window.cargandoVelas = false;
     }
 }
-
-// Exponer globalmente
 window.cargarGrafica = cargarGrafica;
 
 // ==========================================
@@ -460,12 +445,10 @@ window.chart.timeScale().subscribeVisibleLogicalRangeChange(logicalRange => {
                     return;
                 }
 
-                // Combinar y eliminar duplicados
                 const dataCombinada = [...nuevasVelas, ...window.seriesData];
                 const dataUnica = [];
                 const fechasVistas = new Set();
 
-                // Ordenar antes de deduplicar
                 dataCombinada.sort((a, b) => {
                     const t1 = typeof a.time === 'string' ? new Date(a.time).getTime() : a.time * 1000;
                     const t2 = typeof b.time === 'string' ? new Date(b.time).getTime() : b.time * 1000;
@@ -482,7 +465,6 @@ window.chart.timeScale().subscribeVisibleLogicalRangeChange(logicalRange => {
                 window.seriesData = dataUnica;
                 window.velasCargadas = dataUnica.length;
 
-                // 👇 Renderizar según el tipo de gráfico activo + whitespace futuro 👇
                 renderizarSegunTipo(dataUnica);
 
                 console.log(`✅ Se añadieron velas antiguas. Total: ${dataUnica.length}`);
@@ -498,11 +480,6 @@ window.chart.timeScale().subscribeVisibleLogicalRangeChange(logicalRange => {
 // ==========================================
 // 7. GESTIÓN DE CLICS EN EL GRÁFICO
 // ==========================================
-
-/**
- * Obtiene la serie VISIBLE actualmente (la que el usuario ve)
- * para calcular precios correctamente.
- */
 function obtenerSerieVisible() {
     if (window.tipoGraficoActual === 'line' && window.lineSeriesChart) {
         return window.lineSeriesChart;
@@ -512,11 +489,8 @@ function obtenerSerieVisible() {
     }
     return window.candlestickSeries;
 }
+window.obtenerSerieVisible = obtenerSerieVisible;
 
-/**
- * Convierte coordenada Y del clic a precio, usando la serie correcta
- * y validando que el resultado sea un número coherente.
- */
 function obtenerPrecioDesdeClic(param) {
     if (!param || !param.point) return null;
 
@@ -525,12 +499,10 @@ function obtenerPrecioDesdeClic(param) {
 
     let price = serie.coordinateToPrice(param.point.y);
 
-    // Validación: si no es número o es <= 0, intentar con candlestick
     if (price === null || isNaN(price) || price <= 0) {
         price = window.candlestickSeries.coordinateToPrice(param.point.y);
     }
 
-    // Validación final
     if (price === null || isNaN(price)) {
         console.warn('⚠️ No se pudo obtener precio del clic');
         return null;
@@ -539,17 +511,12 @@ function obtenerPrecioDesdeClic(param) {
     return price;
 }
 
-/**
- * Normaliza el tiempo del clic según la temporalidad,
- * para que coincida SIEMPRE con el formato de seriesData.
- */
 function normalizarTiempoClic(param) {
     if (!param || !param.point) return null;
 
     const tf = window.temporalidadActual;
     let time = param.time;
 
-    // Si el clic está más allá del último punto con tiempo asignado, proyectar desde seriesData
     if ((time === undefined || time === null) && Array.isArray(window.seriesData) && window.seriesData.length > 1) {
         const logical = window.chart.timeScale().coordinateToLogical(param.point.x);
         const lastIdx = window.seriesData.length - 1;
@@ -588,7 +555,6 @@ function normalizarTiempoClic(param) {
 window.chart.subscribeClick((param) => {
     if (!param || !param.point) return;
 
-    // 👇 Usar las funciones robustas 👇
     const price = obtenerPrecioDesdeClic(param);
     const time = normalizarTiempoClic(param);
 
@@ -753,51 +719,119 @@ function cambiarTF(tf, elementoSeleccionado) {
     limpiarTodo();
     actualizarMarcaDeAgua();
 
-    // Reseteo de seguridad
     window.velasCargadas = 0;
     window.seriesData = [];
 
     cargarGrafica();
 }
 
-// Exponer globalmente (para onclick del HTML)
 window.cambiarMoneda = cambiarMoneda;
 window.cambiarTF = cambiarTF;
 
+// ==========================================
+// 9.1 DRAWING LAYER — DENTRO DE #chart (MISMO ORIGEN)
+// ==========================================
 function asegurarDrawingLayer() {
     let layer = document.getElementById('drawing-layer');
     if (!layer) {
-        const chartContainer = document.querySelector('.chart-container');
+        const chartEl = document.getElementById('chart');
+        if (!chartEl) return null;
+
         layer = document.createElement('div');
         layer.id = 'drawing-layer';
         Object.assign(layer.style, {
-            position: 'absolute', top: '0', left: '0', width: '100%', height: '100%',
-            pointerEvents: 'none', zIndex: '50', overflow: 'hidden'
+            position: 'absolute',
+            top: '0',
+            left: '0',
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+            zIndex: '50',
+            overflow: 'hidden'
         });
-        chartContainer.style.position = 'relative';
-        chartContainer.appendChild(layer);
+
+        const chartPos = getComputedStyle(chartEl).position;
+        if (chartPos === 'static') {
+            chartEl.style.position = 'relative';
+        }
+        chartEl.appendChild(layer);
     }
     return layer;
 }
 
 document.addEventListener('DOMContentLoaded', function() {
     asegurarDrawingLayer();
+    actualizarMarcaDeAgua();
 });
 
+// ==========================================
+// 9.2 CONVERSIÓN UNIFICADA PANE → LAYER
+// ==========================================
+window.getChartLayerOffset = function() {
+    const chartEl = document.getElementById('chart');
+    const layerEl = document.getElementById('drawing-layer');
+    if (!chartEl || !layerEl) return { x: 0, y: 0 };
+
+    const cr = chartEl.getBoundingClientRect();
+    const lr = layerEl.getBoundingClientRect();
+
+    return {
+        x: cr.left - lr.left,
+        y: cr.top  - lr.top
+    };
+};
+
+window.timeToLayerX = function(time) {
+    const x = window.chart.timeScale().timeToCoordinate(time);
+    if (x === null || x === undefined) return null;
+    return x + window.getChartLayerOffset().x;
+};
+
+window.priceToLayerY = function(price) {
+    const serie = (typeof obtenerSerieVisible === 'function')
+        ? obtenerSerieVisible()
+        : window.candlestickSeries;
+    if (!serie) return null;
+
+    const y = serie.priceToCoordinate(price);
+    if (y === null || y === undefined) return null;
+    return y + window.getChartLayerOffset().y;
+};
+
+window.timeToCoordinate = function(time) {
+    return window.timeToLayerX(time);
+};
+window.priceToCoordinate = function(price) {
+    return window.priceToLayerY(price);
+};
+
+// ==========================================
+// 9.3 LIMPIAR TODO
+// ==========================================
 function limpiarTodo() {
     if (window.limpiarFibo) window.limpiarFibo();
     if (typeof window.limpiarLineasTendencia === 'function') {
         window.limpiarLineasTendencia();
     }
+    if (typeof window.limpiarRectangulos === 'function') {
+        window.limpiarRectangulos();
+    }
+    if (window.horizontalLines && Array.isArray(window.horizontalLines)) {
+        window.horizontalLines.forEach(l => l && l.destruir && l.destruir());
+        window.horizontalLines = [];
+    }
+    if (window.riesgosGuardados && Array.isArray(window.riesgosGuardados)) {
+        window.riesgosGuardados.forEach(r => r && r.destruir && r.destruir());
+        window.riesgosGuardados = [];
+    }
 }
-
 window.limpiarTodo = limpiarTodo;
 
 // ==========================================
 // 10. MARCA DE AGUA
 // ==========================================
 function actualizarMarcaDeAgua() {
-    const chartContainer = document.querySelector('.chart-container');
+    const chartContainer = document.querySelector('.chart-container') || document.getElementById('chart');
     if (!chartContainer) return;
 
     let watermark = document.getElementById('chart-watermark');
@@ -817,7 +851,6 @@ function actualizarMarcaDeAgua() {
         <p style="font-size: 32px; font-weight: 600; color: #ffffff; margin: 10px 0 0 0;">${window.temporalidadActual.toUpperCase()}</p>
     `;
 }
-
 window.actualizarMarcaDeAgua = actualizarMarcaDeAgua;
 
 // ==========================================

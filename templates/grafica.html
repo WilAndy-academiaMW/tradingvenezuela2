@@ -189,10 +189,7 @@
           <a href="fundamental.html">Fundamental</a>
         </div>
 
-        <div class="auth-actions">
-          <a id="btn-login" href="templates/login.html" class="btn-auth btn-login">Iniciar sesión</a>
-          <a id="btn-register" href="templates/registro.html" class="btn-auth btn-register">Registrarse</a>
-        </div>
+      
       </div>
     </div>
   </nav>
@@ -202,6 +199,19 @@
     <div class="brand-title">THE PRINCE</div>
 
     <div class="toolbar-dropdowns no-scrollbar">
+
+      <div class="dropdown">
+            <button type="button" class="dropdown-trigger btn-smc">
+                <span>⚡</span> SMC <small class="arrow">▼</small>
+            </button>
+            <div class="dropdown-content">
+                <div onclick="toggleEstructura()" class="dropdown-item"><span>📉</span> BOS / CHoCH</div>
+                <div onclick="toggleFVG()" class="dropdown-item"><span>⚡</span> FVG</div>
+                 <div onclick="toggleLiquidez()" class="dropdown-item"><span>🎯</span> Liquidez</div>
+             <!--   <div onclick="toggleOrderBlocks()" class="dropdown-item" >📦 Order Blocks</div>-->
+               </div>
+        </div>
+
       <div class="dropdown">
         <button type="button" class="dropdown-trigger btn-chart">
           <span>📊</span> <span id="chart-type-label">VELAS</span> <small class="arrow">▼</small>
@@ -273,76 +283,104 @@
   <!-- MAIN -->
   <div class="dashboard">
     <div class="panel watchlist" id="watchlist">
-      <div class="resizer-watchlist" id="drag-watchlist"></div>
-      <div class="panel-header">Acciones (Futuros)</div>
+  <div class="resizer-watchlist" id="drag-watchlist"></div>
 
-      <div class="asset-row clickable" onclick="cambiarMoneda('ABC.A')" data-symbol="ABC.A">
-        <span>ABC.A</span><span id="ABC.A" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('BPV')" data-symbol="BPV">
-        <span>BPV</span><span id="BPV" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('BNC')" data-symbol="BNC">
-        <span>BNC</span><span id="BNC" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('PGR')" data-symbol="PGR">
-        <span>PGR</span><span id="PGR" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('EFE')" data-symbol="EFE">
-        <span>EFE</span><span id="EFE" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('GZL')" data-symbol="GZL">
-        <span>GZL</span><span id="GZL" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('TPG')" data-symbol="TPG">
-        <span>TPG</span><span id="TPG" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('RST')" data-symbol="RST">
-        <span>RST</span><span id="RST" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('RST_B')" data-symbol="RST_B">
-        <span>RST_B</span><span id="RST_B" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('SVS')" data-symbol="SVS">
-        <span>SVS</span><span id="SVS" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('PCP_B')" data-symbol="PCP_B">
-        <span>PCP_B</span><span id="PCP_B" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('FNV')" data-symbol="FNV">
-        <span>FNV</span><span id="FNV" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('MVZ_A')" data-symbol="MVZ_A">
-        <span>MVZ_A</span><span id="MVZ_A" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('MVZ_B')" data-symbol="MVZ_B">
-        <span>MVZ_B</span><span id="MVZ_B" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('TDV.D')" data-symbol="TDV.D">
-        <span>TDV.D</span><span id="TDV.D" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('BVL')" data-symbol="BVL">
-        <span>BVL</span><span id="BVL" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('FNC')" data-symbol="FNC">
-        <span>FNC</span><span id="FNC" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('PTN')" data-symbol="PTN">
-        <span>PTN</span><span id="PTN" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('MPA')" data-symbol="MPA">
-        <span>MPA</span><span id="MPA" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('BVCC')" data-symbol="BVCC">
-        <span>BVCC</span><span id="BVCC" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('ENV')" data-symbol="ENV">
-        <span>ENV</span><span id="ENV" class="price-val">--</span>
-      </div>
-      <div class="asset-row clickable" onclick="cambiarMoneda('DOM')" data-symbol="DOM">
-        <span>DOM</span><span id="DOM" class="price-val">--</span>
-      </div>
+  <div class="panel-header">
+    <span>Acciones</span>
+    <span class="panel-sub">Futuros</span>
+  </div>
+
+  <div class="watchlist-list">
+    <div class="asset-row clickable" onclick="cambiarMoneda('ABC.A')" data-symbol="ABC.A">
+      <span class="asset-symbol">ABC.A</span>
+      <span id="ABC.A" class="price-val"></span>
     </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('BPV')" data-symbol="BPV">
+      <span class="asset-symbol">BPV</span>
+      <span id="BPV" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('BNC')" data-symbol="BNC">
+      <span class="asset-symbol">BNC</span>
+      <span id="BNC" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('PGR')" data-symbol="PGR">
+      <span class="asset-symbol">PGR</span>
+      <span id="PGR" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('EFE')" data-symbol="EFE">
+      <span class="asset-symbol">EFE</span>
+      <span id="EFE" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('GZL')" data-symbol="GZL">
+      <span class="asset-symbol">GZL</span>
+      <span id="GZL" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('TPG')" data-symbol="TPG">
+      <span class="asset-symbol">TPG</span>
+      <span id="TPG" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('RST')" data-symbol="RST">
+      <span class="asset-symbol">RST</span>
+      <span id="RST" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('RST_B')" data-symbol="RST_B">
+      <span class="asset-symbol">RST_B</span>
+      <span id="RST_B" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('SVS')" data-symbol="SVS">
+      <span class="asset-symbol">SVS</span>
+      <span id="SVS" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('PCP_B')" data-symbol="PCP_B">
+      <span class="asset-symbol">PCP_B</span>
+      <span id="PCP_B" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('FNV')" data-symbol="FNV">
+      <span class="asset-symbol">FNV</span>
+      <span id="FNV" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('MVZ_A')" data-symbol="MVZ_A">
+      <span class="asset-symbol">MVZ_A</span>
+      <span id="MVZ_A" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('MVZ_B')" data-symbol="MVZ_B">
+      <span class="asset-symbol">MVZ_B</span>
+      <span id="MVZ_B" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('TDV.D')" data-symbol="TDV.D">
+      <span class="asset-symbol">TDV.D</span>
+      <span id="TDV.D" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('BVL')" data-symbol="BVL">
+      <span class="asset-symbol">BVL</span>
+      <span id="BVL" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('FNC')" data-symbol="FNC">
+      <span class="asset-symbol">FNC</span>
+      <span id="FNC" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('PTN')" data-symbol="PTN">
+      <span class="asset-symbol">PTN</span>
+      <span id="PTN" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('MPA')" data-symbol="MPA">
+      <span class="asset-symbol">MPA</span>
+      <span id="MPA" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('BVCC')" data-symbol="BVCC">
+      <span class="asset-symbol">BVCC</span>
+      <span id="BVCC" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('ENV')" data-symbol="ENV">
+      <span class="asset-symbol">ENV</span>
+      <span id="ENV" class="price-val"></span>
+    </div>
+    <div class="asset-row clickable" onclick="cambiarMoneda('DOM')" data-symbol="DOM">
+      <span class="asset-symbol">DOM</span>
+      <span id="DOM" class="price-val"></span>
+    </div>
+  </div>
+</div>
 
     <div class="chart-container" style="position: relative;">
       <div id="chart" class="chart-area" style="width: 100%; height: 100%;"></div>
@@ -363,7 +401,10 @@
   <script src="../static/js/tool/linea_horizontal.js"></script>
   <script src="../static/js/tool/fibonacci.js"></script>
   <script src="../static/js/tool/elliot.js"></script>
-  <script src="../static/js/smc/fvg.js"></script>
+ <script src="../static/js/smc/fvg.js"></script> 
+ <!--  <script src="../static/js/smc/zonas.js"></script>-->
+  <script src="../static/js/smc/estructura.js"></script>
+  <script src="../static/js/smc/liquidez.js"></script>
   <script src="../static/js/indicadores/adx.js"></script>
   <script src="../static/js/indicadores/macd.js"></script>
   <script src="../static/js/indicadores/rsi.js"></script>
