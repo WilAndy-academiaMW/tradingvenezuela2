@@ -105,7 +105,6 @@ const resizeObserver = new ResizeObserver(entries => {
     const { width, height } = entries[0].contentRect;
     window.chart.applyOptions({ width: width, height: height });
 
-    // Re-renderizar overlays al cambiar tamaño
     requestAnimationFrame(() => {
         window.trendLines?.forEach(l => l?.actualizar?.());
         window.horizontalLines?.forEach(l => l?.actualizar?.());
@@ -158,24 +157,29 @@ function asegurarSerieTipo(tipo) {
 // ==========================================
 // 4.1b PUNTOS WHITESPACE FUTUROS
 // ==========================================
+function aSegundosUTC(t) {
+    if (typeof t === 'number') return t;
+    const s = String(t).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        return Math.floor(new Date(s + 'T00:00:00Z').getTime() / 1000);
+    }
+    const iso = s.includes('T') ? s : s.replace(' ', 'T') + 'Z';
+    return Math.floor(new Date(iso).getTime() / 1000);
+}
+
 function crearWhitespaceFuturo(velas, tf, cantidad = 120) {
     if (!velas || !velas.length) return [];
 
     const ultimo = velas[velas.length - 1];
     const penultimo = velas.length > 1 ? velas[velas.length - 2] : null;
 
-    const aSegundos = (t) => {
-        if (typeof t === 'number') return t;
-        return Math.floor(new Date(String(t) + 'T00:00:00Z').getTime() / 1000);
-    };
-
     const pasoPorTF = {
         '1m': 60, '5m': 300, '15m': 900, '30m': 1800,
-        '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2592000
+        '1H': 3600, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800, '1M': 2592000
     };
 
-    const tUlt = aSegundos(ultimo.time);
-    const pasoCalculado = penultimo ? (tUlt - aSegundos(penultimo.time)) : 0;
+    const tUlt = aSegundosUTC(ultimo.time);
+    const pasoCalculado = penultimo ? (tUlt - aSegundosUTC(penultimo.time)) : 0;
     const paso = pasoCalculado > 0 ? pasoCalculado : (pasoPorTF[tf] || 86400);
 
     const esFechaString = typeof ultimo.time === 'string';
@@ -266,7 +270,28 @@ window.cambiarTipoGrafico = cambiarTipoGrafico;
 // ==========================================
 // FUNCIÓN AUXILIAR PARA FORMATEAR DATOS (BLINDADA)
 // ==========================================
+function parsearTimestampVela(ts, esIntradia) {
+    if (!ts) return null;
+    if (typeof ts === 'number') return ts;
+
+    const s = String(ts).trim();
+    if (!esIntradia && /^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        return s;
+    }
+
+    const iso = s.includes('T') ? s : s.replace(' ', 'T') + (s.endsWith('Z') ? '' : 'Z');
+    const ms = Date.parse(iso);
+    if (Number.isNaN(ms)) {
+        const d = new Date(s);
+        if (Number.isNaN(d.getTime())) return null;
+        return Math.floor(d.getTime() / 1000);
+    }
+    return Math.floor(ms / 1000);
+}
+
 function formatearDatos(filas, tf) {
+    const esIntradia = String(tf).toUpperCase() === '1H' || !['1d', '1w', '1M'].includes(tf);
+
     const leer = (row, ...nombres) => {
         for (const n of nombres) {
             if (row[n] !== undefined && row[n] !== null && row[n] !== '') {
@@ -277,24 +302,16 @@ function formatearDatos(filas, tf) {
         return null;
     };
 
-    let formattedData = filas.map(row => {
-        const ts = row.Fecha;
-        if (!ts) return null;
-
-        const dateObj = new Date(ts);
-        if (isNaN(dateObj.getTime())) return null;
-
-        let finalTime = (tf === '1d' || tf === '1w' || tf === '1M')
-            ? dateObj.toISOString().split('T')[0]
-            : Math.floor(dateObj.getTime() / 1000);
-
+    const formattedData = filas.map(row => {
+        const tsRaw = row.timestamp ?? row.Fecha;
+        const finalTime = parsearTimestampVela(tsRaw, esIntradia);
         if (!finalTime) return null;
 
-        const open = leer(row, 'Apert.', 'Apertura');
-        const high = leer(row, 'Max.', 'Max');
-        const low = leer(row, 'Min.', 'Min');
-        const close = leer(row, 'Cierre');
-        const volume = leer(row, 'VOLUMEN');
+        const open = leer(row, 'apertura', 'Apert.', 'Apertura');
+        const high = leer(row, 'maximo', 'Max.', 'Max');
+        const low = leer(row, 'minimo', 'Min.', 'Min');
+        const close = leer(row, 'cierre', 'Cierre', 'precio');
+        const volume = leer(row, 'volumen', 'VOLUMEN');
 
         if (open === null || high === null || low === null || close === null) return null;
         if (high < low) return null;
@@ -310,11 +327,7 @@ function formatearDatos(filas, tf) {
         };
     }).filter(item => item !== null);
 
-    formattedData.sort((a, b) => {
-        const t1 = typeof a.time === 'string' ? new Date(a.time).getTime() : a.time * 1000;
-        const t2 = typeof b.time === 'string' ? new Date(b.time).getTime() : b.time * 1000;
-        return t1 - t2;
-    });
+    formattedData.sort((a, b) => aSegundosUTC(a.time) - aSegundosUTC(b.time));
 
     const dataUnica = [];
     const fechasVistas = new Set();
@@ -334,19 +347,11 @@ function formatearDatos(filas, tf) {
 // ==========================================
 async function cargarGrafica() {
     const tf = window.temporalidadActual;
+    const es1H = String(tf).toUpperCase() === '1H';
     const simboloArchivo = window.monedaActual.replace('/', '_').replace('.', '_');
-
-    let temporalidadEndpoint;
-    if (tf === '1w')       temporalidadEndpoint = '1week';
-    else if (tf === '1M')  temporalidadEndpoint = '1month';
-    else                   temporalidadEndpoint = '1day';
-
-    const divisaEndpoint = (window.monedaVisual === 'EUR') ? 'euro' : 'ves';
+    const esEUR = (window.monedaVisual === 'EUR');
+    const divisaEndpoint = esEUR ? 'euro' : 'ves';
     const API_BASE = window.API_BASE || 'https://api.tradingvenezuela.com';
-
-    const LIMITE_TOTAL = 500;
-
-    console.log(`⚡ [Streaming] Cargando ${LIMITE_TOTAL} velas de ${window.monedaActual} (${tf})...`);
 
     window.cargandoVelas = true;
     window.seriesData = [];
@@ -357,14 +362,31 @@ async function cargarGrafica() {
     if (window.barSeriesChart)    window.barSeriesChart.setData([]);
 
     try {
-        const url = `${API_BASE}/api/acciones/${temporalidadEndpoint}/${divisaEndpoint}/${simboloArchivo}?limit=${LIMITE_TOTAL}&offset=0`;
+        let url;
+        if (es1H) {
+            const monedaParam = esEUR ? 'eur' : 'ves';
+            url = `${API_BASE}/api/grafica/${encodeURIComponent(window.monedaActual)}?moneda=${monedaParam}&_=${Date.now()}`;
+            console.log(`⚡ [1H] Cargando velas de 1 hora (${monedaParam.toUpperCase()}) para ${window.monedaActual}...`);
+        } else {
+            let temporalidadEndpoint;
+            if (tf === '1w')       temporalidadEndpoint = '1week';
+            else if (tf === '1M')  temporalidadEndpoint = '1month';
+            else                   temporalidadEndpoint = '1day';
+
+            const LIMITE_TOTAL = 500;
+            url = `${API_BASE}/api/acciones/${temporalidadEndpoint}/${divisaEndpoint}/${simboloArchivo}?limit=${LIMITE_TOTAL}&offset=0`;
+            console.log(`⚡ [Streaming] Cargando ${LIMITE_TOTAL} velas de ${window.monedaActual} (${tf})...`);
+        }
+
         const response = await fetch(url);
         const rawText = await response.text();
         const cleanText = rawText
             .replace(/\bNaN\b/g, 'null')
             .replace(/\b-?Infinity\b/g, 'null');
         const data = JSON.parse(cleanText);
-        const filas = (data && data.datos) ? data.datos : [];
+        const filas = Array.isArray(data?.velas)
+            ? data.velas
+            : (Array.isArray(data?.datos) ? data.datos : []);
 
         if (!filas.length) {
             console.log("📭 Sin datos para mostrar.");
@@ -385,14 +407,13 @@ async function cargarGrafica() {
                 from: total - velasAMostrar,
                 to: total + 15
             });
-        }
 
-        if (velas.length > 0) {
             const ultimoDato = velas[velas.length - 1];
             const precioDisplay = document.getElementById('price-display');
             if (precioDisplay) {
-                const simboloPrecio = (window.monedaVisual === 'EUR') ? '€' : 'Bs';
-                precioDisplay.innerText = `${simboloPrecio} ${ultimoDato.close.toFixed(3)}`;
+                const simboloPrecio = esEUR ? '€' : 'Bs';
+                const decimales = esEUR ? 4 : 3;
+                precioDisplay.innerText = `${simboloPrecio} ${ultimoDato.close.toFixed(decimales)}`;
                 precioDisplay.className = `text-xl font-mono font-bold ${ultimoDato.close >= ultimoDato.open ? 'text-green-400' : 'text-red-400'}`;
             }
         }
@@ -401,7 +422,7 @@ async function cargarGrafica() {
             window.chart.priceScale('right').applyOptions({ autoScale: true });
         }
 
-        console.log(`✅ [Streaming] Carga completada. Total: ${window.velasCargadas} velas.`);
+        console.log(`✅ Carga completada (${tf}). Total: ${window.velasCargadas} velas.`);
         window.cargandoVelas = false;
 
     } catch (error) {
@@ -415,6 +436,7 @@ window.cargarGrafica = cargarGrafica;
 // 6. SCROLL INFINITO
 // ==========================================
 window.chart.timeScale().subscribeVisibleLogicalRangeChange(logicalRange => {
+    if (String(window.temporalidadActual).toUpperCase() === '1H') return;
     if (window.cargandoVelas || !logicalRange || logicalRange.from > 10) return;
 
     if (logicalRange.from <= 0) {
@@ -449,11 +471,7 @@ window.chart.timeScale().subscribeVisibleLogicalRangeChange(logicalRange => {
                 const dataUnica = [];
                 const fechasVistas = new Set();
 
-                dataCombinada.sort((a, b) => {
-                    const t1 = typeof a.time === 'string' ? new Date(a.time).getTime() : a.time * 1000;
-                    const t2 = typeof b.time === 'string' ? new Date(b.time).getTime() : b.time * 1000;
-                    return t1 - t2;
-                });
+                dataCombinada.sort((a, b) => aSegundosUTC(a.time) - aSegundosUTC(b.time));
 
                 dataCombinada.forEach(vela => {
                     if (!fechasVistas.has(vela.time)) {
@@ -515,6 +533,7 @@ function normalizarTiempoClic(param) {
     if (!param || !param.point) return null;
 
     const tf = window.temporalidadActual;
+    const esIntradia = String(tf).toUpperCase() === '1H' || !['1d', '1w', '1M'].includes(tf);
     let time = param.time;
 
     if ((time === undefined || time === null) && Array.isArray(window.seriesData) && window.seriesData.length > 1) {
@@ -522,15 +541,14 @@ function normalizarTiempoClic(param) {
         const lastIdx = window.seriesData.length - 1;
         const prevIdx = Math.max(0, lastIdx - 1);
 
-        const toSegundos = (t) => (typeof t === 'string' ? Math.floor(new Date(t + 'T00:00:00Z').getTime() / 1000) : Number(t));
-        const tLast = toSegundos(window.seriesData[lastIdx].time);
-        const tPrev = toSegundos(window.seriesData[prevIdx].time);
+        const tLast = aSegundosUTC(window.seriesData[lastIdx].time);
+        const tPrev = aSegundosUTC(window.seriesData[prevIdx].time);
         const pasoSeg = Math.max(60, (tLast - tPrev) / Math.max(1, lastIdx - prevIdx));
 
         if (typeof logical === 'number' && !isNaN(logical)) {
             const deltaBarras = logical - lastIdx;
             const segProyectados = Math.round(tLast + deltaBarras * pasoSeg);
-            if (tf === '1d' || tf === '1w' || tf === '1M') {
+            if (!esIntradia) {
                 return new Date(segProyectados * 1000).toISOString().split('T')[0];
             }
             return segProyectados;
@@ -539,14 +557,12 @@ function normalizarTiempoClic(param) {
 
     if (time === undefined || time === null) return null;
 
-    if (tf === '1d' || tf === '1w' || tf === '1M') {
+    if (!esIntradia) {
         if (typeof time !== 'string') {
             time = new Date(time * 1000).toISOString().split('T')[0];
         }
-    } else {
-        if (typeof time === 'string') {
-            time = Math.floor(new Date(time).getTime() / 1000);
-        }
+    } else if (typeof time === 'string') {
+        time = aSegundosUTC(time);
     }
 
     return time;
@@ -562,7 +578,6 @@ window.chart.subscribeClick((param) => {
 
     console.log(`🖱️ Clic en time=${time} price=${price.toFixed(3)}`);
 
-    // ---- LÍNEA DE TENDENCIA ----
     if (window.modoDibujo === 'LINE') {
         window.puntosPendientes = window.puntosPendientes || [];
         window.puntosPendientes.push({ time, price });
@@ -589,7 +604,6 @@ window.chart.subscribeClick((param) => {
         return;
     }
 
-    // ---- RECTÁNGULO ----
     if (window.modoDibujoRectangulo === true) {
         window.puntosRectangulo = window.puntosRectangulo || [];
         window.puntosRectangulo.push({ time, price });
@@ -614,7 +628,6 @@ window.chart.subscribeClick((param) => {
         return;
     }
 
-    // ---- LÍNEA HORIZONTAL ----
     if (window.modoDibujoHorizontal === true) {
         if (price !== null) {
             const nuevaLineaH = window.crearLineaHorizontalDiv(price);
@@ -625,7 +638,6 @@ window.chart.subscribeClick((param) => {
         return;
     }
 
-    // ---- FIBONACCI ----
     if (window.modoDibujoFibo === true) {
         window.puntosFibo = window.puntosFibo || [];
         window.puntosFibo.push({ time, price });
@@ -639,7 +651,6 @@ window.chart.subscribeClick((param) => {
         return;
     }
 
-    // ---- REGLA ----
     if (window.modoDibujoRegla === true) {
         window.puntosRegla = window.puntosRegla || [];
         window.puntosRegla.push({ time, price });
@@ -653,7 +664,6 @@ window.chart.subscribeClick((param) => {
         return;
     }
 
-    // ---- ELLIOT ----
     if (window.modoDibujoElliot === true) {
         window.puntosElliot = window.puntosElliot || [];
         window.puntosElliot.push({ time, price });
@@ -702,7 +712,7 @@ function cambiarMoneda(simbolo) {
 
     document.querySelectorAll('.asset-row').forEach(row => {
         row.classList.remove('active-asset');
-        if(row.getAttribute('data-symbol') === simbolo) {
+        if (row.getAttribute('data-symbol') === simbolo) {
             row.classList.add('active-asset');
         }
     });
@@ -714,7 +724,7 @@ function cambiarMoneda(simbolo) {
 function cambiarTF(tf, elementoSeleccionado) {
     window.temporalidadActual = tf;
     document.querySelectorAll('.tf-btn').forEach(btn => btn.classList.remove('active'));
-    elementoSeleccionado.classList.add('active');
+    if (elementoSeleccionado) elementoSeleccionado.classList.add('active');
 
     limpiarTodo();
     actualizarMarcaDeAgua();

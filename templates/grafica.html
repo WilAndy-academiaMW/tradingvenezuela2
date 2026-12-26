@@ -211,6 +211,21 @@
              <!--   <div onclick="toggleOrderBlocks()" class="dropdown-item" >📦 Order Blocks</div>-->
                </div>
         </div>
+        <div class="dropdown">
+            <button type="button" class="dropdown-trigger btn-smc">
+                <span>⚡</span> VOLUMEN <small class="arrow">▼</small>
+            </button>
+            <div class="dropdown-content">
+              <div onclick="toggleVolumen()" class="dropdown-item">
+               <span>📊</span> Volumen
+            </div>  
+            <div id="btn-vpvr" onclick="window.toggleVPVR()" class="dropdown-item">
+            <span>📊</span> VPVR
+        </div>
+          </div>
+        </div>
+
+      
 
       <div class="dropdown">
         <button type="button" class="dropdown-trigger btn-chart">
@@ -273,6 +288,7 @@
         <button id="btn-moneda-toggle" onclick="toggleMonedaVisual()" class="tf-btn" title="Cambiar entre Bs y EUR">
           BS
         </button>
+        <button onclick="cambiarTF('1H', this)" class="tf-btn">1H</button>
         <button onclick="cambiarTF('1d', this)" class="tf-btn">1D</button>
         <button onclick="cambiarTF('1w', this)" class="tf-btn">1W</button>
         <button onclick="cambiarTF('1M', this)" class="tf-btn">1M</button>
@@ -410,6 +426,8 @@
   <script src="../static/js/indicadores/rsi.js"></script>
   <script src="../static/js/indicadores/sma.js"></script>
   <script src="../static/js/indicadores/bolliger.js"></script>
+  <script src="../static/js/volumen/volumen.js"></script>
+    <script src="../static/js/volumen/vpvr.js"></script>
 
   <script>
     window.monedaVisual = window.monedaVisual || 'BS';
