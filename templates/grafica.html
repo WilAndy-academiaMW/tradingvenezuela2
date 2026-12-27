@@ -211,20 +211,23 @@
              <!--   <div onclick="toggleOrderBlocks()" class="dropdown-item" >📦 Order Blocks</div>-->
                </div>
         </div>
-        <div class="dropdown">
-            <button type="button" class="dropdown-trigger btn-smc">
-                <span>⚡</span> VOLUMEN <small class="arrow">▼</small>
-            </button>
-            <div class="dropdown-content">
-              <div onclick="toggleVolumen()" class="dropdown-item">
-               <span>📊</span> Volumen
-            </div>  
-            <div id="btn-vpvr" onclick="window.toggleVPVR()" class="dropdown-item">
+      
+      <div class="dropdown">
+    <button type="button" class="dropdown-trigger btn-smc">
+        <span>⚡</span> VOLUMEN <small class="arrow">▼</small>
+    </button>
+    <div class="dropdown-content">
+        <div onclick="toggleVolumen()" class="dropdown-item">
+            <span>📊</span> Volumen
+        </div>
+        <div id="btn-vpvr" onclick="window.toggleVPVR()" class="dropdown-item">
             <span>📊</span> VPVR
         </div>
-          </div>
+        <div id="btn-ops-vela-1h" onclick="window.toggleOpsVela1H()" class="dropdown-item">
+            <span>🧾</span> Ops Vela 1H
         </div>
-
+    </div>
+</div>
       
 
       <div class="dropdown">
@@ -426,8 +429,11 @@
   <script src="../static/js/indicadores/rsi.js"></script>
   <script src="../static/js/indicadores/sma.js"></script>
   <script src="../static/js/indicadores/bolliger.js"></script>
+
+
   <script src="../static/js/volumen/volumen.js"></script>
-    <script src="../static/js/volumen/vpvr.js"></script>
+  <script src="../static/js/volumen/vpvr.js"></script>
+  <script src="../static/js/volumen/operaciones_vela_1h.js"></script>
 
   <script>
     window.monedaVisual = window.monedaVisual || 'BS';
